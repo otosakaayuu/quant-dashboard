@@ -1,0 +1,14 @@
+{
+  "coins": ["BTC","ETH","SOL","BNB","XRP","DOGE","AVAX","LINK","ADA","SUI","ARB","OP","APT","NEAR","LTC","BCH","DOT","ATOM","INJ","TIA"],
+  "fee_taker_bps": 4.5,
+  "slippage_bps": 3.0,
+  "lock_date": null,
+  "extra_trials": 0,
+  "min_history_days": 365,
+  "funding_backfill_days": 730,
+  "bybit_days": 120,
+  "bybit_symbol_map": {},
+  "trend_grid": {"lookbacks": [20, 40, 80, 120], "vols": [0.10, 0.20], "modes": ["long_only", "long_short"]},
+  "paper": {"lookback": 80, "target_vol": 0.10, "long_only": false},
+  "factor_dir": {"mom20": 1, "mom60": 1, "funding30": -1}
+}
