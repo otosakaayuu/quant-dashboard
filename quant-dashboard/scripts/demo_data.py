@@ -19,7 +19,7 @@ def main(days=900, seed=7):
     end = (int(time.time() * 1000) // DAY) * DAY  # awal hari ini UTC
     ts = [end - (days - i) * DAY for i in range(days + 1)]  # hari terakhir = hari ini (belum selesai)
     market = rng.normal(0, 0.02, len(ts))
-    meta = {"fetched_at": "demo", "hl_ok": [], "hl_errors": {}, "bybit_ok": [], "bybit_errors": {"demo": "data sintetis"}}
+    meta = {"fetched_at": "demo", "hl_ok": [], "hl_errors": {}, "lighter_ok": [], "lighter_errors": {"demo": "data sintetis"}}
     for i, c in enumerate(cfg["coins"][:14]):
         drift = 0.0008 if i % 4 == 0 else 0.0
         r = 0.6 * market + rng.normal(drift, 0.025, len(ts))
@@ -32,11 +32,10 @@ def main(days=900, seed=7):
         pd.DataFrame({"time": hrs, "rate": rate}).to_csv(DATA_DIR / f"funding_hl_{c}.csv", index=False)
         meta["hl_ok"].append(c)
         if i < 5:
-            h8 = [ts[0] + k * 8 * 3_600_000 for k in range((days + 1) * 3)]
-            hl_daily = pd.Series(rate).groupby(np.arange(len(rate)) // 24).sum().values
-            by = np.repeat(hl_daily[: len(h8) // 3 + 1], 3)[: len(h8)] / 3 + rng.normal(0, 0.00002, len(h8))
-            pd.DataFrame({"time": h8[-360:], "rate": by[-360:]}).to_csv(DATA_DIR / f"funding_bybit_{c}.csv", index=False)
-            meta["bybit_ok"].append(c)
+            lr = rate[-360 * 24:] + rng.normal(0, 0.000004, 360 * 24)
+            pd.DataFrame({"time": hrs[-360 * 24:], "rate": np.abs(lr),
+                          "direction": np.where(lr < 0, "short", "long")}).to_csv(DATA_DIR / f"funding_lighter_{c}.csv", index=False)
+            meta["lighter_ok"].append(c)
     (DATA_DIR / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     print("data sintetis ditulis ke", DATA_DIR)
 

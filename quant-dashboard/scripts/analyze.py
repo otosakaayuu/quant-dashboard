@@ -128,18 +128,21 @@ def load_panel(coins, min_days, data_dir=None):
     return close, fund, skipped
 
 
-def load_bybit_daily(coins, data_dir=None):
+def load_lighter_daily(coins, data_dir=None):
+    """Funding Lighter per jam -> jumlah harian. Tanda: direction 'long' = long membayar (positif)."""
     data_dir = data_dir or DATA_DIR
     out = {}
     for c in coins:
-        p = data_dir / f"funding_bybit_{c}.csv"
+        p = data_dir / f"funding_lighter_{c}.csv"
         if not p.exists():
             continue
         f = pd.read_csv(p)
+        sign = np.where(f["direction"].astype(str).str.lower() == "short", -1.0, 1.0)
+        rate = f["rate"].abs().values * sign
         idx = pd.DatetimeIndex(pd.to_datetime(f["time"], unit="ms")).normalize()
-        g = pd.Series(f["rate"].values, index=idx).groupby(level=0)
+        g = pd.Series(rate, index=idx).groupby(level=0)
         day = g.sum()
-        day[g.count() < 3] = np.nan
+        day[g.count() < 20] = np.nan
         out[c] = day
     return out
 
@@ -249,13 +252,23 @@ def run_trend(cfg, close, fund):
         b = close["BTC"].reindex(eq.index).dropna()
         if len(b):
             btc = (b / b.iloc[0]).reindex(wk.index).ffill()
+    ann_vol = float(daily.std() * math.sqrt(365)) if len(daily) > 30 else None
+    ann_ret = float(eq.iloc[-1] ** (365 / max(len(eq), 1)) - 1) if len(eq) > 30 else None
+    btc_m = None
+    if "BTC" in close.columns and ann_vol:
+        br = close["BTC"].reindex(eq.index).pct_change().fillna(0)
+        bv = float(br.std() * math.sqrt(365))
+        if bv > 0:
+            btc_m = ((1 + br * (ann_vol / bv)).cumprod()).reindex(wk.index).ffill()
     out = {"status": "ok", "verdict": verdict, "best": {k: best[k] for k in ("lookback", "vol", "mode", "sharpe_sel", "sharpe_fwd", "n_sel")},
            "max_dd_sel": round(max_drawdown(sel), 4), "max_dd_fwd": round(max_drawdown(fwd), 4) if len(fwd) > 5 else None,
            "n_fwd": int(nf), "k_total": k_total, "gates": gates,
            "trials": sorted([{k: t[k] for k in ("lookback", "vol", "mode", "sharpe_sel", "sharpe_fwd")} for t in trials],
                             key=lambda t: -t["sharpe_sel"]),
            "equity": {"dates": [d.strftime("%Y-%m-%d") for d in wk.index], "strategy": [round(float(x), 4) for x in wk.values],
-                      "btc": None if btc is None else [round(float(x), 4) for x in btc.values]}}
+                      "btc": None if btc is None else [round(float(x), 4) for x in btc.values],
+                      "btc_matched": None if btc_m is None else [round(float(x), 4) for x in btc_m.values]},
+           "ann_vol": None if ann_vol is None else round(ann_vol, 4), "ann_ret": None if ann_ret is None else round(ann_ret, 4)}
     return out, daily
 
 
@@ -364,18 +377,29 @@ def run_factor(cfg, close, fund):
 
 
 # ---------- funding ----------
-def run_funding(cfg, close, fund, bybit):
+def run_funding(cfg, close, fund, lighter):
     rows = []
+    scale = 1.0
+    ratios = []
+    for c in close.columns:
+        if c in lighter and c in fund.columns:
+            a = fund[c].abs().dropna()
+            b = lighter[c].abs().dropna()
+            both = pd.concat([a, b], axis=1, join="inner").dropna()
+            if len(both) >= 20 and both.iloc[:, 0].median() > 0:
+                ratios.append(float(both.iloc[:, 1].median() / both.iloc[:, 0].median()))
+    if ratios and 30 <= float(np.median(ratios)) <= 300:
+        scale = 0.01  # Lighter kemungkinan memberi rate dalam persen, bukan pecahan
     for c in close.columns:
         x = (fund[c] * ANN * 100).dropna() if c in fund.columns else pd.Series(dtype=float)
         if len(x) < 30:
             continue
         row = {"coin": c, "cur7": round(float(x.tail(7).mean()), 1), "avg30": round(float(x.tail(30).mean()), 1),
-               "n_days": int(len(x)), "half_life": None, "bybit": None}
+               "n_days": int(len(x)), "half_life": None, "lighter": None}
         hl = half_life(x.tail(180))
         row["half_life"] = None if hl is None else round(hl, 2)
-        if c in bybit:
-            b = (bybit[c] * ANN * 100).dropna()
+        if c in lighter:
+            b = (lighter[c] * scale * ANN * 100).dropna()
             both = pd.concat([x, b], axis=1, join="inner").dropna()
             if len(both) >= 20:
                 s = both.iloc[:, 0] - both.iloc[:, 1]
@@ -392,7 +416,7 @@ def run_funding(cfg, close, fund, bybit):
                     st = f"half-life cukup, tapi hari selisih >8% baru {len(big)} (butuh ≥ 100)"
                 else:
                     st = "half-life terlalu pendek untuk menutup biaya"
-                row["bybit"] = {"n": int(len(both)), "mean": round(float(s.mean()), 1), "days_gt8": int(len(big)),
+                row["lighter"] = {"n": int(len(both)), "mean": round(float(s.mean()), 1), "days_gt8": int(len(big)),
                                 "ref_spread": round(ref, 1), "half_life": None if hs is None else round(hs, 2),
                                 "required": None if req is None else round(req, 2), "status": st}
         rows.append(row)
@@ -401,9 +425,9 @@ def run_funding(cfg, close, fund, bybit):
     rows.sort(key=lambda r: -abs(r["avg30"]))
     hls = [r["half_life"] for r in rows if r["half_life"] is not None]
     return {"status": "ok", "rows": rows, "median_half_life": None if not hls else round(float(np.median(hls)), 2),
-            "bybit_coins": int(sum(1 for r in rows if r["bybit"])),
+            "lighter_coins": int(sum(1 for r in rows if r["lighter"])), "lighter_scale": scale,
             "breakeven": [{"spread": s, "half_life": round(required_half_life(s), 1)} for s in (10, 20, 30, 60)],
-            "note": "Funding dalam % setahun (positif = long membayar). Biaya taker buka-tutup dua venue dianggap 0,20%."}
+            "note": "Funding dalam % setahun (positif = long membayar). Biaya taker buka-tutup dua venue dianggap 0,20%. Data Lighter: tanda dari kolom direction, belum diverifikasi ke dokumentasi."}
 
 
 # ---------- utama ----------
@@ -437,7 +461,7 @@ def build(cfg, data_dir=None):
     out["trend"], _ = run_trend(cfg, close, fund)
     out["paper"] = run_paper(cfg, close, fund)
     out["factor"] = run_factor(cfg, close, fund)
-    out["funding"] = run_funding(cfg, close, fund, load_bybit_daily(list(close.columns), data_dir))
+    out["funding"] = run_funding(cfg, close, fund, load_lighter_daily(list(close.columns), data_dir))
     return out
 
 

@@ -1,6 +1,6 @@
 # quant-dashboard
 
-Dashboard riset kripto yang jalan gratis di GitHub: data publik Hyperliquid (dan Bybit, opsional), dihitung otomatis tiap hari oleh GitHub Actions, ditampilkan sebagai halaman statis lewat GitHub Pages.
+Dashboard riset kripto yang jalan gratis di GitHub: data publik Hyperliquid (dan Lighter sebagai pembanding, opsional), dihitung otomatis tiap hari oleh GitHub Actions, ditampilkan sebagai halaman statis lewat GitHub Pages.
 
 **Tidak ada API key. Tidak ada order. Jangan pernah menaruh key di repo ini.**
 
@@ -34,7 +34,7 @@ Setelah itu jalan sendiri tiap hari ±07:17 WIB (bisa telat).
 ## Masalah umum
 
 - **Run gagal di fetch**: Hyperliquid tidak bisa dijangkau atau format berubah. Lihat log di tab Actions. Skrip ini belum diuji ke server asli, jadi kemungkinan perlu perbaikan kecil. Kirim log-nya.
-- **Bybit kosong**: IP runner GitHub kadang diblokir Bybit. Dicatat dan dilewati, bagian lain tetap jalan.
+- **Lighter kosong / aneh**: API Lighter belum diuji ke server asli. Gagal = dicatat dan dilewati, bagian Hyperliquid tetap jalan. Cek `lighter_sample` di `data/meta.json` untuk melihat format asli.
 - **Jadwal berhenti**: GitHub menonaktifkan jadwal di repo yang tidak aktif 60 hari. Buka tab Actions dan aktifkan lagi.
 - **Halaman 404**: pastikan langkah 5, lalu jalankan workflow lagi.
 
