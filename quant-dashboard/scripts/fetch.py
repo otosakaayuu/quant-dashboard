@@ -1,6 +1,7 @@
 """Ambil data publik (tanpa API key) dan simpan sebagai CSV di data/.
 
 - Hyperliquid: candle harian dan riwayat funding per jam (wajib).
+- TradFi (opsional): semua pasar dex HIP-3 (trade.xyz), candle + funding.
 - Lighter: riwayat funding per jam + snapshot funding beberapa venue (opsional; bila gagal, dilewati dan dicatat).
 Skrip ini BELUM diuji ke server asli saat dibuat. Cocokkan format dengan dokumentasi resmi bila ada error.
 """
@@ -58,8 +59,8 @@ def last_value(path, col):
     return int(df[col].max()) if len(df) else None
 
 
-def fetch_candles(coin):
-    path = DATA_DIR / f"candles_{coin}_1d.csv"
+def fetch_candles(coin, key=None):
+    path = DATA_DIR / f"candles_{key or coin}_1d.csv"
     last = last_value(path, "t")
     start = (last - 3 * DAY) if last else 0
     d = post({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1d", "startTime": start, "endTime": now_ms()}})
@@ -70,8 +71,8 @@ def fetch_candles(coin):
     return len(merge_save(path, df, "t"))
 
 
-def fetch_hl_funding(coin, backfill_days):
-    path = DATA_DIR / f"funding_hl_{coin}.csv"
+def fetch_hl_funding(coin, backfill_days, key=None):
+    path = DATA_DIR / f"funding_hl_{key or coin}.csv"
     last = last_value(path, "time")
     cur = (last + 1) if last else now_ms() - backfill_days * DAY
     end = now_ms()
@@ -89,6 +90,24 @@ def fetch_hl_funding(coin, backfill_days):
     if rows:
         return len(merge_save(path, pd.DataFrame(rows), "time"))
     return len(pd.read_csv(path)) if path.exists() else 0
+
+
+def sanitize(name):
+    return name.replace(":", "_").replace("/", "_")
+
+
+def hip3_markets(dex):
+    """Daftar pasar dex HIP-3 (mis. trade.xyz = 'xyz'). Nama berformat 'xyz:TSLA'."""
+    d = post({"type": "meta", "dex": dex})
+    out = []
+    for u in d.get("universe", []):
+        if u.get("isDelisted"):
+            continue
+        n = str(u["name"])
+        out.append(n if ":" in n else f"{dex}:{n}")
+    if not out:
+        raise RuntimeError("daftar pasar dex kosong / format beda: " + json.dumps(d)[:200])
+    return out
 
 
 def lighter_markets():
@@ -160,6 +179,26 @@ def main():
         except Exception as e:  # noqa: BLE001
             meta["hl_errors"][coin] = str(e)[:200]
         time.sleep(0.3)
+    tf = cfg.get("tradfi") or {}
+    meta["tradfi_ok"], meta["tradfi_errors"] = [], {}
+    if tf.get("enabled"):
+        try:
+            names = [n for n in hip3_markets(tf["dex"]) if n not in tf.get("exclude", [])]
+            (DATA_DIR / "tradfi_universe.json").write_text(json.dumps(names), encoding="utf-8")
+            for n in names:
+                key = sanitize(n)
+                try:
+                    fetch_candles(n, key)
+                    try:
+                        fetch_hl_funding(n, 400, key)
+                    except Exception:  # noqa: BLE001  funding opsional untuk TradFi
+                        pass
+                    meta["tradfi_ok"].append(key)
+                except Exception as e:  # noqa: BLE001
+                    meta["tradfi_errors"][n] = str(e)[:160]
+                time.sleep(0.3)
+        except Exception as e:  # noqa: BLE001
+            meta["tradfi_errors"]["_daftar"] = str(e)[:200]
     try:
         markets = lighter_markets()
         smap = cfg.get("lighter_symbol_map", {})
@@ -184,7 +223,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         meta["lighter_errors"]["_snapshot"] = str(e)[:200]
     (DATA_DIR / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"Hyperliquid OK: {len(meta['hl_ok'])}/{len(cfg['coins'])}, Lighter OK: {len(meta['lighter_ok'])}")
+    print(f"Hyperliquid OK: {len(meta['hl_ok'])}/{len(cfg['coins'])}, Lighter OK: {len(meta['lighter_ok'])}, TradFi OK: {len(meta['tradfi_ok'])}")
     if not meta["hl_ok"]:
         print("Semua koin Hyperliquid gagal:", meta["hl_errors"], file=sys.stderr)
         sys.exit(1)

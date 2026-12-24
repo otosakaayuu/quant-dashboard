@@ -27,6 +27,10 @@ Setelah itu jalan sendiri tiap hari ±07:17 WIB (bisa telat).
 - `config.json` daftar koin, biaya, parameter. Ubah di sini.
 - `tests/` uji unit (`python -m unittest discover -s tests`)
 
+## TradFi (trade.xyz)
+
+Bagian 5 dashboard menguji trend lambat pada semua pasar dex `xyz` (HIP-3) yang punya riwayat cukup, dengan biaya lebih tinggi. Pengaturan di `config.json` bagian `tradfi` (matikan dengan `"enabled": false`). Nama pasar berformat `xyz:TSLA`; kalau API menolak nama itu, galat tercatat di kotak merah dan bagian crypto tetap jalan.
+
 ## Mode eksplorasi vs uji maju
 
 `lock_date` di `config.json` awalnya `null` = eksplorasi, hasil belum sah untuk gerbang lulus/gagal (kamu melihat data yang sama berulang kali). Setelah hipotesis dikunci, isi tanggalnya (`"2027-01-01"`). Data setelah tanggal itu dihitung sebagai data baru. `extra_trials` naikkan kalau kamu mencoba variasi lain, supaya koreksi DSR jujur.

@@ -179,7 +179,7 @@ def split_by_lock(s, lock):
     return s[s.index < lock], s[s.index >= lock]
 
 
-def run_trend(cfg, close, fund):
+def run_trend(cfg, close, fund, bench="BTC"):
     lock = pd.Timestamp(cfg["lock_date"]) if cfg.get("lock_date") else None
     cost = cfg["fee_taker_bps"] + cfg["slippage_bps"]
     g = cfg["trend_grid"]
@@ -248,15 +248,15 @@ def run_trend(cfg, close, fund):
     eq = (1 + daily).cumprod()
     wk = eq.iloc[::7]
     btc = None
-    if "BTC" in close.columns:
-        b = close["BTC"].reindex(eq.index).dropna()
+    if bench in close.columns:
+        b = close[bench].reindex(eq.index).dropna()
         if len(b):
             btc = (b / b.iloc[0]).reindex(wk.index).ffill()
     ann_vol = float(daily.std() * math.sqrt(365)) if len(daily) > 30 else None
     ann_ret = float(eq.iloc[-1] ** (365 / max(len(eq), 1)) - 1) if len(eq) > 30 else None
     btc_m = None
-    if "BTC" in close.columns and ann_vol:
-        br = close["BTC"].reindex(eq.index).pct_change().fillna(0)
+    if bench in close.columns and ann_vol:
+        br = close[bench].reindex(eq.index).pct_change().fillna(0)
         bv = float(br.std() * math.sqrt(365))
         if bv > 0:
             btc_m = ((1 + br * (ann_vol / bv)).cumprod()).reindex(wk.index).ffill()
@@ -430,6 +430,39 @@ def run_funding(cfg, close, fund, lighter):
             "note": "Funding dalam % setahun (positif = long membayar). Biaya taker buka-tutup dua venue dianggap 0,20%. Data Lighter: tanda dari kolom direction, belum diverifikasi ke dokumentasi."}
 
 
+# ---------- TradFi (dex HIP-3, mis. trade.xyz) ----------
+def run_tradfi(cfg, data_dir=None):
+    tf = cfg.get("tradfi") or {}
+    if not tf.get("enabled"):
+        return {"status": "nonaktif"}
+    data_dir = data_dir or DATA_DIR
+    up = data_dir / "tradfi_universe.json"
+    if not up.exists():
+        return {"status": "belum ada data"}
+    names = json.loads(up.read_text(encoding="utf-8"))
+    keys = [n.replace(":", "_").replace("/", "_") for n in names]
+    close, fund, skipped = load_panel(keys, tf.get("min_history_days", 180), data_dir)
+    if close.shape[1] < 4:
+        return {"status": "data kurang", "detail": f"hanya {close.shape[1]} aset punya riwayat cukup", "skipped": skipped}
+    c2 = dict(cfg)
+    c2.update({"trend_grid": tf["trend_grid"], "fee_taker_bps": tf["fee_taker_bps"],
+               "slippage_bps": tf["slippage_bps"], "extra_trials": 0, "paper": tf["paper"]})
+    bench = tf.get("bench")
+    trend, _ = run_trend(c2, close, fund, bench)
+    paper = run_paper(c2, close, fund)
+    pre = f"{tf.get('dex', 'xyz')}_"
+    for g in (trend.get("gates") or []):
+        g["text"] = g["text"].replace(pre, "")
+    for r in (paper.get("signals") or []):
+        r["coin"] = r["coin"].replace(pre, "")
+    return {"status": "ok", "universe": [c.replace(pre, "") for c in close.columns],
+            "coverage": {"start": close.index[0].strftime("%Y-%m-%d"), "end": close.index[-1].strftime("%Y-%m-%d"), "days": int(len(close))},
+            "bench": (bench or "").replace(pre, ""), "trend": trend, "paper": paper,
+            "skipped": {k.replace(pre, ""): v for k, v in skipped.items()},
+            "costs": {"fee_bps": tf["fee_taker_bps"], "slip_bps": tf["slippage_bps"]},
+            "note": "Uji terpisah dari crypto: semua pasar dex yang punya riwayat cukup (tanpa dipilih manual), riwayat pendek, biaya HIP-3 lebih tinggi. Indikatif, bukan bukti."}
+
+
 # ---------- utama ----------
 def clean(o):
     if isinstance(o, dict):
@@ -462,6 +495,7 @@ def build(cfg, data_dir=None):
     out["paper"] = run_paper(cfg, close, fund)
     out["factor"] = run_factor(cfg, close, fund)
     out["funding"] = run_funding(cfg, close, fund, load_lighter_daily(list(close.columns), data_dir))
+    out["tradfi"] = run_tradfi(cfg, data_dir)
     return out
 
 
