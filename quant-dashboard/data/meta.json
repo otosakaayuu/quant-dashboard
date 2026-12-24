@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-23T14:14:51+00:00",
+ "fetched_at": "2026-12-24T00:52:16+00:00",
  "hl_ok": [
   "BTC",
   "ETH",
@@ -25,9 +25,9 @@
  "hl_errors": {},
  "bybit_ok": [],
  "bybit_errors": {
-  "BTC": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&startTime=1787667912975&endTime=1798035912975&limit=200",
-  "ETH": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=ETHUSDT&startTime=1787667913077&endTime=1798035913077&limit=200",
-  "SOL": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=SOLUSDT&startTime=1787667913096&endTime=1798035913096&limit=200",
+  "BTC": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&startTime=1787705547952&endTime=1798073547952&limit=200",
+  "ETH": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=ETHUSDT&startTime=1787705548011&endTime=1798073548011&limit=200",
+  "SOL": "403 Client Error: Forbidden for url: https://api.bybit.com/v5/market/funding/history?category=linear&symbol=SOLUSDT&startTime=1787705548021&endTime=1798073548021&limit=200",
   "_dihentikan": "3 gagal beruntun tanpa satu pun berhasil; Bybit dilewati"
  }
 }
