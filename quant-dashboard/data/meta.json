@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-24T06:07:20+00:00",
+ "fetched_at": "2026-12-25T05:56:03+00:00",
  "hl_ok": [
   "BTC",
   "ETH",
@@ -187,7 +187,9 @@
   "xyz_APP",
   "xyz_ADVANTEST",
   "xyz_KRE",
-  "xyz_U"
+  "xyz_OPENAI",
+  "xyz_U",
+  "xyz_ANDURIL"
  ],
  "tradfi_errors": {},
  "lighter_sample": {
