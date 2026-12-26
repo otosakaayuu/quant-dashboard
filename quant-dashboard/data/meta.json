@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-25T05:56:03+00:00",
+ "fetched_at": "2026-12-26T05:49:19+00:00",
  "hl_ok": [
   "BTC",
   "ETH",
@@ -189,12 +189,17 @@
   "xyz_KRE",
   "xyz_OPENAI",
   "xyz_U",
-  "xyz_ANDURIL"
+  "xyz_ANDURIL",
+  "xyz_STRIPE",
+  "xyz_RAMP",
+  "xyz_KALSHI",
+  "xyz_POLY",
+  "xyz_KRAKEN"
  ],
  "tradfi_errors": {},
  "lighter_sample": {
-  "timestamp": 1798088400,
-  "value": "0.56637840",
+  "timestamp": 1798171200,
+  "value": "0.59242800",
   "rate": "0.0012",
   "direction": "long"
  },
