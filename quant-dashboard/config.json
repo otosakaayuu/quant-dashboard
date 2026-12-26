@@ -83,5 +83,40 @@
    "target_vol": 0.1,
    "long_only": false
   }
+ },
+ "hypotheses": {
+  "enabled": true,
+  "min_days_gate": 90,
+  "pairs_tradfi": {
+   "enabled": true,
+   "n_pairs": 8,
+   "form_days": 180,
+   "z_win": 60,
+   "z_in": 2.0,
+   "z_out": 0.5,
+   "z_stop": 4.0,
+   "hl_min": 2,
+   "hl_max": 30,
+   "cost_bps": 13.0
+  },
+  "pairs_crypto": {
+   "enabled": true,
+   "n_pairs": 8,
+   "form_days": 180,
+   "z_win": 60,
+   "z_in": 2.0,
+   "z_out": 0.5,
+   "z_stop": 4.0,
+   "hl_min": 2,
+   "hl_max": 30,
+   "cost_bps": 7.5
+  },
+  "leadlag": {
+   "enabled": true,
+   "leader": "BTC",
+   "z_win": 168,
+   "z_in": 1.5,
+   "cost_bps": 7.5
+  }
  }
 }

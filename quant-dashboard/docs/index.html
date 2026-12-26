@@ -301,7 +301,7 @@ function render(d){
  if(er.length){var dt=el('details',null,'warn',warn);el('summary','Catatan pengambilan data ('+er.length+')',null,dt);er.slice(0,14).forEach(function(x){el('div',x,null,dt)})}
 
  var t=d.trend,fa=d.factor,fu=d.funding,tf=d.tradfi,pp=d.paper;
- var nav=[['ringkasan','Ringkasan'],['t1','Trend'],['paper','Paper'],['f1','Faktor'],['b1','Funding'],['t2','TradFi']];
+ var nav=[['ringkasan','Ringkasan'],['t1','Trend'],['paper','Paper'],['f1','Faktor'],['b1','Funding'],['t2','TradFi'],['h','Hipotesis']];
  nav.forEach(function(x){var a=el('a',x[1],null,links);a.href='#'+x[0]});
 
  /* ringkasan */
@@ -317,6 +317,8 @@ function render(d){
  else tile('#t2','T2','Trend lambat TradFi','netral',null,'–',(tf&&(tf.detail||tf.status))||'belum ada data');
  if(fa&&fa.status==='ok'){var ok=fa.ic.filter(function(r){return r.bh_pass}).length;tile('#f1','F1','Faktor lintas koin',ok>0?'lulus':'gagal',ok>0?'Lulus':'Tidak lulus',ok+' dari '+fa.ic.length,'faktor lolos koreksi uji ganda')}
  if(fu&&fu.status==='ok'){var okf=(fu.rows||[]).filter(function(r){return r.lighter&&r.lighter.status==='lulus'}).length;tile('#b1','B1','Selisih funding HL–Lighter',okf>0?'lulus':'gagal',okf>0?'Lulus':'Tidak lulus','half-life '+f(fu.median_half_life,1)+' hari','butuh sekitar 2–6 hari agar menutup biaya')}
+ var hy=d.hypotheses;
+ if(hy&&hy.status==='ok'){var nl=hy.items.filter(function(i){return i.status==='lulus'}).length;tile('#h','H','Papan hipotesis',nl>0?'lulus':'menunggu',nl>0?'Ada yang lulus':'Menunggu',hy.items.length+' ide','uji maju saja · K = '+hy.k_total+' percobaan')}
  if(pp&&pp.status==='ok')tile('#paper','Paper','Sinyal harian','catatan',null,'gross '+pct(pp.gross),'catatan sinyal, bukan order');
  tile(null,'Belum bisa','Market making, event, arbitrase venue','netral','Perlu server','–','butuh perekaman order book dan proses yang jalan terus',true);
 
@@ -377,6 +379,26 @@ function render(d){
   if(tp&&tp.status==='ok'){el('h3','Sinyal paper TradFi',null,cd);kpis(cd,[['Per tanggal',tp.as_of],['Gross',pct(tp.gross)]]);paperTable(cd,tp,12);
    el('p','Kuotasi FX: JPY = USD/JPY (long berarti long USD, short yen), EUR = EUR/USD, GBP = GBP/USD.','note',cd)}
   el('p',tf.note,'note',cd)}
+ s=section('h','H','Papan hipotesis','Ide tambahan yang sebelumnya dibuang, dicoba lagi tanpa biaya. Dikunci otomatis di hari pertama, dinilai hanya dari data setelah itu, dan ambang lulus naik mengikuti jumlah ide yang dicoba.');
+ cd=card(s);
+ if(!hy||hy.status!=='ok')el('p','Belum ada hasil: '+((hy&&hy.status)||'-')+((hy&&hy.detail)?' — '+hy.detail:''),'note',cd);else{
+  kpis(cd,[['Jumlah percobaan (K)',hy.k_total],['Pengali ambang (z)',f(hy.z,2)],['Minimal uji maju',hy.min_days+' hari']]);
+  table(cd,[{h:'Hipotesis',l:1,r:function(r,td){el('span',r.id,'chip',td);td.appendChild(document.createTextNode(' '+r.name))}},
+   {h:'Dikunci',n:1,r:function(r,td){td.textContent=r.locked}},
+   {h:'Hari maju',n:1,r:function(r,td){td.textContent=r.n_fwd===undefined?'–':r.n_fwd}},
+   {h:'Return maju',n:1,r:function(r,td){td.textContent=pct(r.ret_fwd);td.className='n '+sgn(r.ret_fwd)}},
+   {h:'Sharpe maju',n:1,r:function(r,td){td.textContent=r.sharpe_fwd===null||r.sharpe_fwd===undefined?'–':(f(r.sharpe_fwd,2)+' ± '+f(r.se,1))}},
+   {h:'Butuh ≥',n:1,r:function(r,td){td.textContent=f(r.needed,1)}},
+   {h:'Status',r:function(r,td){badge(r.status,td)}}],hy.items);
+  hy.items.forEach(function(it){
+   var dd=el('details',null,null,cd);el('summary',it.id+' · '+it.name+' — rincian',null,dd);
+   el('p',it.idea,'note',dd);
+   el('p','Cakupan: '+(it.universe||'–')+' · revisi: '+it.revisions,'note',dd);
+   if(it.detail)el('p',it.detail,'note',dd);
+   if(it.pairs&&it.pairs.length){var chs=el('div',null,'chips',dd);it.pairs.forEach(function(p){el('span',p.a+'/'+p.b+' · β '+p.beta+' · korelasi '+p.corr+' · half-life '+p.hl+' hr','chip',chs)})}
+   var pr=[];Object.keys(it.params||{}).forEach(function(k){pr.push(k+'='+it.params[k])});el('p','Parameter terkunci: '+pr.join(', '),'note',dd)});
+  el('p',hy.note,'note',cd)}
+
 }
 
 fetch('data.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){el('div','Gagal memuat data.json: '+e.message,'warn',document.getElementById('warn'))});

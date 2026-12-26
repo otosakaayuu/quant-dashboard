@@ -463,6 +463,17 @@ def run_tradfi(cfg, data_dir=None):
             "note": "Uji terpisah dari crypto: semua pasar dex yang punya riwayat cukup (tanpa dipilih manual), riwayat pendek, biaya HIP-3 lebih tinggi. Indikatif, bukan bukti."}
 
 
+def _tradfi_close(cfg, data_dir=None):
+    tf = cfg.get("tradfi") or {}
+    data_dir = data_dir or DATA_DIR
+    up = data_dir / "tradfi_universe.json"
+    if not tf.get("enabled") or not up.exists():
+        return None
+    keys = [n.replace(":", "_").replace("/", "_") for n in json.loads(up.read_text(encoding="utf-8"))]
+    close, _, _ = load_panel(keys, tf.get("min_history_days", 180), data_dir)
+    return close if not close.empty else None
+
+
 # ---------- utama ----------
 def clean(o):
     if isinstance(o, dict):
@@ -496,6 +507,11 @@ def build(cfg, data_dir=None):
     out["factor"] = run_factor(cfg, close, fund)
     out["funding"] = run_funding(cfg, close, fund, load_lighter_daily(list(close.columns), data_dir))
     out["tradfi"] = run_tradfi(cfg, data_dir)
+    try:
+        import hypotheses
+        out["hypotheses"] = hypotheses.run(cfg, close, _tradfi_close(cfg, data_dir), data_dir, None, half_life)
+    except Exception as e:  # noqa: BLE001
+        out["hypotheses"] = {"status": "galat", "detail": str(e)[:200]}
     return out
 
 

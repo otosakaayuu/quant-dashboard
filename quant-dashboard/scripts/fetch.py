@@ -71,6 +71,19 @@ def fetch_candles(coin, key=None):
     return len(merge_save(path, df, "t"))
 
 
+def fetch_candles_1h(coin):
+    """Candle per jam (maks 5.000 terakhir per permintaan); riwayat menumpuk di CSV dari hari ke hari."""
+    path = DATA_DIR / f"candles_{coin}_1h.csv"
+    last = last_value(path, "t")
+    start = (last - 3 * 3_600_000) if last else now_ms() - 5000 * 3_600_000
+    d = post({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1h", "startTime": start, "endTime": now_ms()}})
+    if not d:
+        raise RuntimeError("tidak ada candle per jam")
+    df = pd.DataFrame([{"t": int(x["t"]), "o": float(x["o"]), "h": float(x["h"]),
+                        "l": float(x["l"]), "c": float(x["c"]), "v": float(x["v"])} for x in d])
+    return len(merge_save(path, df, "t"))
+
+
 def fetch_hl_funding(coin, backfill_days, key=None):
     path = DATA_DIR / f"funding_hl_{key or coin}.csv"
     last = last_value(path, "time")
@@ -179,6 +192,15 @@ def main():
         except Exception as e:  # noqa: BLE001
             meta["hl_errors"][coin] = str(e)[:200]
         time.sleep(0.3)
+    meta["h1_ok"], meta["h1_errors"] = [], {}
+    if (cfg.get("hypotheses") or {}).get("leadlag", {}).get("enabled"):
+        for coin in meta["hl_ok"]:
+            try:
+                fetch_candles_1h(coin)
+                meta["h1_ok"].append(coin)
+            except Exception as e:  # noqa: BLE001
+                meta["h1_errors"][coin] = str(e)[:160]
+            time.sleep(0.3)
     tf = cfg.get("tradfi") or {}
     meta["tradfi_ok"], meta["tradfi_errors"] = [], {}
     if tf.get("enabled"):

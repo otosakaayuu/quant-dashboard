@@ -36,6 +36,14 @@ def main(days=900, seed=7):
             pd.DataFrame({"time": hrs[-360 * 24:], "rate": np.abs(lr),
                           "direction": np.where(lr < 0, "short", "long")}).to_csv(DATA_DIR / f"funding_lighter_{c}.csv", index=False)
             meta["lighter_ok"].append(c)
+    H = 24 * 120
+    hend = (end // 3_600_000) * 3_600_000
+    th = [hend - (H - i) * 3_600_000 for i in range(H)]
+    mk = rng.normal(0, 0.004, H)
+    for c in cfg["coins"][:8]:
+        rr = 0.6 * np.roll(mk, 1) + 0.6 * mk + rng.normal(0, 0.004, H)
+        px = 100 * np.exp(np.cumsum(rr))
+        pd.DataFrame({"t": th, "o": px, "h": px, "l": px, "c": px, "v": 1e4}).to_csv(DATA_DIR / f"candles_{c}_1h.csv", index=False)
     names = ["xyz:AAA", "xyz:BBB", "xyz:CCC", "xyz:DDD", "xyz:EEE", "xyz:FFF", "xyz:XYZ100"]
     (DATA_DIR / "tradfi_universe.json").write_text(json.dumps(names), encoding="utf-8")
     m2 = rng.normal(0, 0.008, 420)
