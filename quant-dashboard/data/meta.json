@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-26T05:49:19+00:00",
+ "fetched_at": "2026-12-26T15:00:45+00:00",
  "hl_ok": [
   "BTC",
   "ETH",
@@ -198,8 +198,8 @@
  ],
  "tradfi_errors": {},
  "lighter_sample": {
-  "timestamp": 1798171200,
-  "value": "0.59242800",
+  "timestamp": 1798257600,
+  "value": "0.58830960",
   "rate": "0.0012",
   "direction": "long"
  },
