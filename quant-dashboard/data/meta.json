@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-26T15:00:45+00:00",
+ "fetched_at": "2026-12-26T15:13:09+00:00",
  "hl_ok": [
   "BTC",
   "ETH",
@@ -47,6 +47,29 @@
  "lighter_errors": {
   "ATOM": "tidak ada di Lighter"
  },
+ "h1_ok": [
+  "BTC",
+  "ETH",
+  "SOL",
+  "BNB",
+  "XRP",
+  "DOGE",
+  "AVAX",
+  "LINK",
+  "ADA",
+  "SUI",
+  "ARB",
+  "OP",
+  "APT",
+  "NEAR",
+  "LTC",
+  "BCH",
+  "DOT",
+  "ATOM",
+  "INJ",
+  "TIA"
+ ],
+ "h1_errors": {},
  "tradfi_ok": [
   "xyz_XYZ100",
   "xyz_TSLA",
@@ -198,8 +221,8 @@
  ],
  "tradfi_errors": {},
  "lighter_sample": {
-  "timestamp": 1798257600,
-  "value": "0.58830960",
+  "timestamp": 1798293600,
+  "value": "0.59339280",
   "rate": "0.0012",
   "direction": "long"
  },

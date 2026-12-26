@@ -1,0 +1,149 @@
+{
+ "P2": {
+  "hash": "44eed67eb9",
+  "locked": "2026-12-26",
+  "history": [
+   {
+    "hash": "44eed67eb9",
+    "locked": "2026-12-26"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "BTC",
+    "b": "ETH",
+    "beta": 0.8971,
+    "corr": 0.873,
+    "hl": 16.2
+   },
+   {
+    "a": "XRP",
+    "b": "DOGE",
+    "beta": 0.9825,
+    "corr": 0.872,
+    "hl": 7.8
+   },
+   {
+    "a": "ADA",
+    "b": "SUI",
+    "beta": 0.9033,
+    "corr": 0.827,
+    "hl": 25.0
+   },
+   {
+    "a": "SOL",
+    "b": "BNB",
+    "beta": 1.2332,
+    "corr": 0.826,
+    "hl": 10.6
+   },
+   {
+    "a": "OP",
+    "b": "APT",
+    "beta": 0.8489,
+    "corr": 0.802,
+    "hl": 3.9
+   },
+   {
+    "a": "DOT",
+    "b": "ATOM",
+    "beta": 1.2064,
+    "corr": 0.773,
+    "hl": 7.5
+   },
+   {
+    "a": "LINK",
+    "b": "LTC",
+    "beta": 1.1208,
+    "corr": 0.74,
+    "hl": 11.4
+   },
+   {
+    "a": "AVAX",
+    "b": "INJ",
+    "beta": 0.7534,
+    "corr": 0.65,
+    "hl": 19.1
+   }
+  ]
+ },
+ "P1": {
+  "hash": "6682c651a3",
+  "locked": "2026-12-26",
+  "history": [
+   {
+    "hash": "6682c651a3",
+    "locked": "2026-12-26"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "xyz_CL",
+    "b": "xyz_BRENTOIL",
+    "beta": 0.9275,
+    "corr": 0.972,
+    "hl": 18.5
+   },
+   {
+    "a": "xyz_SMSN",
+    "b": "xyz_DRAM",
+    "beta": 0.8024,
+    "corr": 0.962,
+    "hl": 7.5
+   },
+   {
+    "a": "xyz_SKHX",
+    "b": "xyz_KR200",
+    "beta": 1.1761,
+    "corr": 0.959,
+    "hl": 5.8
+   },
+   {
+    "a": "xyz_TSM",
+    "b": "xyz_SMH",
+    "beta": 0.7602,
+    "corr": 0.939,
+    "hl": 9.6
+   },
+   {
+    "a": "xyz_XYZ100",
+    "b": "xyz_SP500",
+    "beta": 1.5916,
+    "corr": 0.934,
+    "hl": 11.9
+   },
+   {
+    "a": "xyz_GOLD",
+    "b": "xyz_SILVER",
+    "beta": 0.4214,
+    "corr": 0.915,
+    "hl": 9.1
+   },
+   {
+    "a": "xyz_JP225",
+    "b": "xyz_EWJ",
+    "beta": 1.2011,
+    "corr": 0.868,
+    "hl": 10.9
+   },
+   {
+    "a": "xyz_CRWV",
+    "b": "xyz_NBIS",
+    "beta": 0.7481,
+    "corr": 0.865,
+    "hl": 16.8
+   }
+  ]
+ },
+ "L1": {
+  "hash": "068b270490",
+  "locked": "2026-12-26",
+  "history": [
+   {
+    "hash": "068b270490",
+    "locked": "2026-12-26"
+   }
+  ],
+  "pairs": null
+ }
+}
