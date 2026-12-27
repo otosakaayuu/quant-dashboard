@@ -514,6 +514,11 @@ def build(cfg, data_dir=None):
         out["hypotheses"] = hypotheses.run(cfg, close, _tradfi_close(cfg, data_dir), data_dir, None, half_life)
     except Exception as e:  # noqa: BLE001
         out["hypotheses"] = {"status": "galat", "detail": str(e)[:200]}
+    try:
+        from v2 import run as v2run
+        out["v2"] = v2run.run(cfg, data_dir, _tradfi_close(cfg, data_dir))
+    except Exception as e:  # noqa: BLE001
+        out["v2"] = {"status": "galat", "detail": repr(e)[:300]}
     return out
 
 

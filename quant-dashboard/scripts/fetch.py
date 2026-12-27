@@ -26,7 +26,7 @@ def now_ms():
     return int(time.time() * 1000)
 
 
-def post(body, tries=4):
+def post(body, tries=5):
     last = None
     for k in range(tries):
         try:
@@ -84,7 +84,7 @@ def fetch_candles_1h(coin):
     return len(merge_save(path, df, "t"))
 
 
-def fetch_hl_funding(coin, backfill_days, key=None):
+def fetch_hl_funding(coin, backfill_days, key=None, pause=0.4):
     path = DATA_DIR / f"funding_hl_{key or coin}.csv"
     last = last_value(path, "time")
     cur = (last + 1) if last else now_ms() - backfill_days * DAY
@@ -99,7 +99,7 @@ def fetch_hl_funding(coin, backfill_days, key=None):
         if len(d) < 500 or newest <= cur:
             break
         cur = newest + 1
-        time.sleep(0.4)
+        time.sleep(pause)
     if rows:
         return len(merge_save(path, pd.DataFrame(rows), "time"))
     return len(pd.read_csv(path)) if path.exists() else 0
@@ -179,6 +179,65 @@ def snapshot_funding(coins):
     return len(rows)
 
 
+
+def _utc_now():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def fetch_universe_ctx(n_keep, n_snap):
+    """Daftar perp Hyperliquid menurut volume 24 jam + snapshot funding/OI/harga saat ini (menumpuk di snap_ctx.csv)."""
+    d = post({"type": "metaAndAssetCtxs"})
+    meta, ctxs = d[0], d[1]
+    rows = []
+    for u, c in zip(meta["universe"], ctxs):
+        if u.get("isDelisted"):
+            continue
+        try:
+            vol = float(c.get("dayNtlVlm") or 0)
+        except (TypeError, ValueError):
+            vol = 0.0
+        rows.append({"coin": str(u["name"]), "vol": vol, "funding": c.get("funding"), "oi": c.get("openInterest"),
+                     "mark": c.get("markPx"), "oracle": c.get("oraclePx"), "mid": c.get("midPx"), "premium": c.get("premium")})
+    if not rows:
+        raise RuntimeError("metaAndAssetCtxs kosong / format beda")
+    rows.sort(key=lambda r: -r["vol"])
+    names = [r["coin"] for r in rows[:n_keep]]
+    (DATA_DIR / "universe_candidates.json").write_text(json.dumps(names), encoding="utf-8")
+    snap = pd.DataFrame(rows[:n_snap])
+    snap.insert(0, "time", _utc_now())
+    path = DATA_DIR / "snap_ctx.csv"
+    if path.exists():
+        snap = pd.concat([pd.read_csv(path), snap], ignore_index=True)
+    snap.to_csv(path, index=False)
+    return names
+
+
+def snapshot_spot(top=150):
+    """Snapshot harga pasar spot Hyperliquid (untuk menghitung basis spot-perp setelah data menumpuk). Format belum diverifikasi."""
+    d = post({"type": "spotMetaAndAssetCtxs"})
+    meta, ctxs = d[0], d[1]
+    tok = {int(t["index"]): str(t["name"]) for t in meta["tokens"]}
+    rows = []
+    for u, c in zip(meta["universe"], ctxs):
+        b, q = u["tokens"][0], u["tokens"][1]
+        try:
+            vol = float(c.get("dayNtlVlm") or 0)
+        except (TypeError, ValueError):
+            vol = 0.0
+        rows.append({"pair": str(u["name"]), "base": tok.get(int(b)), "quote": tok.get(int(q)), "mark": c.get("markPx"), "mid": c.get("midPx"), "vol": vol})
+    rows = [r for r in rows if r["quote"] == "USDC" and r["vol"] > 0]
+    rows.sort(key=lambda r: -r["vol"])
+    if not rows:
+        raise RuntimeError("snapshot spot kosong")
+    df = pd.DataFrame(rows[:top])
+    df.insert(0, "time", _utc_now())
+    path = DATA_DIR / "snap_spot.csv"
+    if path.exists():
+        df = pd.concat([pd.read_csv(path), df], ignore_index=True)
+    df.to_csv(path, index=False)
+    return len(rows[:top])
+
+
 def main():
     cfg = load_config()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -201,6 +260,30 @@ def main():
             except Exception as e:  # noqa: BLE001
                 meta["h1_errors"][coin] = str(e)[:160]
             time.sleep(0.3)
+    v2 = cfg.get("v2") or {}
+    meta["v2_errors"] = {}
+    if v2.get("enabled"):
+        try:
+            cands = fetch_universe_ctx(v2["n_universe"] + 20, v2["n_universe"] + 20)
+            meta["v2_candidates"] = len(cands)
+            for coin in cands:
+                try:
+                    if coin not in meta["hl_ok"]:
+                        fetch_candles(coin)
+                        fetch_hl_funding(coin, v2["funding_backfill_days"], None, 1.0)
+                        meta["hl_ok"].append(coin)
+                    if coin not in meta["h1_ok"]:
+                        fetch_candles_1h(coin)
+                        meta["h1_ok"].append(coin)
+                except Exception as e:  # noqa: BLE001
+                    meta["v2_errors"][coin] = str(e)[:160]
+                time.sleep(0.3)
+        except Exception as e:  # noqa: BLE001
+            meta["v2_errors"]["_universe"] = str(e)[:200]
+        try:
+            meta["spot_rows"] = snapshot_spot()
+        except Exception as e:  # noqa: BLE001
+            meta["v2_errors"]["_spot"] = str(e)[:200]
     tf = cfg.get("tradfi") or {}
     meta["tradfi_ok"], meta["tradfi_errors"] = [], {}
     if tf.get("enabled"):

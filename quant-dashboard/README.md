@@ -51,3 +51,12 @@ Ide tambahan (pairs TradFi P1, pairs altcoin P2, lead-lag BTC→alt per jam L1) 
 Merekam order book, menguji market making, eksekusi order, apa pun yang butuh proses jalan terus. Itu butuh server (nanti).
 
 Bukan saran keuangan. Hasil riset indikatif, bukan bukti.
+
+
+## Mesin v2 (perombakan)
+Strategi v2 ada di `scripts/v2/` dan hasilnya tampil di dashboard (bagian Mulai, Strategi, Bukti, Portofolio, Data). v1 dibekukan sebagai Arsip.
+- **Trend ansambel**, **stat arb** (PCA + s-score, per jam dan per hari, crypto dan TradFi), **multi-faktor**, **carry funding**, dan **portofolio gabungan**.
+- Semua parameter dari literatur dan dikunci otomatis pada run pertama (`data/v2_state.json`). Mengubah `v2` di `config.json` memulai ulang uji maju.
+- Universe 60 koin dibekukan dari volume saat run pertama. Run pertama menarik riwayat funding puluhan koin dan bisa memakan 45 sampai 60 menit; bila kena batas waktu, jalankan lagi (melanjutkan dari yang sudah ada).
+- Candle per jam dan snapshot open interest / spot menumpuk di `data/` setiap hari.
+- Tes: `python -m unittest discover -s tests`.

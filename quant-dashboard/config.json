@@ -123,5 +123,56 @@
     "lookback": 40,
     "target_vol": 0.1,
     "long_only": false
+  },
+  "v2": {
+    "enabled": true,
+    "n_universe": 60,
+    "min_history_days": 200,
+    "funding_backfill_days": 500,
+    "extra_trials": 3,
+    "min_days_gate": 90,
+    "target_vol": 0.1,
+    "cost_bps_crypto": 7.5,
+    "cost_bps_tradfi": 13.0,
+    "trend": {
+      "lookbacks": [
+        20,
+        40,
+        80,
+        160
+      ],
+      "vol_win": 30,
+      "port_vol_win": 60,
+      "max_gross": 2.0
+    },
+    "statarb": {
+      "k": 3,
+      "s_bo": 1.25,
+      "s_so": 1.25,
+      "s_bc": 0.75,
+      "s_sc": 0.5,
+      "hourly": {
+        "win": 720,
+        "refit": 24
+      },
+      "daily": {
+        "win": 60,
+        "refit": 5
+      }
+    },
+    "factor": {
+      "rebalance_days": 7,
+      "mom_days": 60,
+      "rev_days": 5,
+      "vol_days": 30,
+      "carry_days": 30
+    },
+    "carry": {
+      "top_k": 5,
+      "lookback": 7,
+      "min_apr": 0.1,
+      "universe_top": 20,
+      "cost_bps": 17.5
+    }
   }
 }
