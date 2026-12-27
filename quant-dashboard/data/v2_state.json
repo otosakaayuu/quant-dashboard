@@ -1,0 +1,159 @@
+{
+ "_universe": {
+  "key": {
+   "n": 60,
+   "min_days": 200
+  },
+  "date": "2026-12-27",
+  "coins": [
+   "BTC",
+   "ETH",
+   "SOL",
+   "ZEC",
+   "HYPE",
+   "XMR",
+   "XRP",
+   "STRK",
+   "TAO",
+   "PUMP",
+   "NEAR",
+   "WLD",
+   "kPEPE",
+   "INIT",
+   "VVV",
+   "LIT",
+   "UNI",
+   "DOGE",
+   "ENA",
+   "BIGTIME",
+   "ADA",
+   "ONDO",
+   "AAVE",
+   "CRV",
+   "BNB",
+   "SUI",
+   "MOVE",
+   "MON",
+   "AVAX",
+   "ICP",
+   "LTC",
+   "DYM",
+   "kSHIB",
+   "LINK",
+   "kBONK",
+   "CHIP",
+   "XPL",
+   "FET",
+   "ALGO",
+   "TRUMP",
+   "ARB",
+   "CC",
+   "INJ",
+   "TRX",
+   "JUP",
+   "WLFI",
+   "ASTER",
+   "ETHFI",
+   "RUNE",
+   "FOGO",
+   "FARTCOIN",
+   "ZRO",
+   "PENGU",
+   "ME",
+   "VIRTUAL",
+   "DOT",
+   "STX",
+   "AERO",
+   "WIF",
+   "GRASS"
+  ]
+ },
+ "v2:T_LS": {
+  "hash": "03e798673d",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "03e798673d",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:T_LO": {
+  "hash": "7a13173875",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "7a13173875",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:SA_H": {
+  "hash": "143a241145",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "143a241145",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:SA_D": {
+  "hash": "f3fc2dd1de",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "f3fc2dd1de",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:SA_TF": {
+  "hash": "93bd2ad109",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "93bd2ad109",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:F_COMP": {
+  "hash": "29681d1341",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "29681d1341",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:C_FUND": {
+  "hash": "a98e7c90a7",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "a98e7c90a7",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:PORT": {
+  "hash": "16e3fb1012",
+  "locked": "2026-12-27",
+  "history": [
+   {
+    "hash": "16e3fb1012",
+    "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ }
+}
