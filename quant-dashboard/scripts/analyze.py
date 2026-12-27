@@ -272,8 +272,8 @@ def run_trend(cfg, close, fund, bench="BTC"):
     return out, daily
 
 
-def run_paper(cfg, close, fund):
-    p = cfg["paper"]
+def run_paper(cfg, close, fund, p=None):
+    p = p or cfg["paper"]
     cost = cfg["fee_taker_bps"] + cfg["slippage_bps"]
     daily, _, w = trend_backtest(close, fund, p["lookback"], p["target_vol"], p["long_only"], cost)
     if daily.empty:
@@ -504,6 +504,8 @@ def build(cfg, data_dir=None):
                 "coverage": {"start": close.index[0].strftime("%Y-%m-%d"), "end": close.index[-1].strftime("%Y-%m-%d"), "days": int(len(close))}})
     out["trend"], _ = run_trend(cfg, close, fund)
     out["paper"] = run_paper(cfg, close, fund)
+    if cfg.get("paper_alt"):
+        out["paper_alt"] = run_paper(cfg, close, fund, cfg["paper_alt"])
     out["factor"] = run_factor(cfg, close, fund)
     out["funding"] = run_funding(cfg, close, fund, load_lighter_daily(list(close.columns), data_dir))
     out["tradfi"] = run_tradfi(cfg, data_dir)

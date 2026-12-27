@@ -467,7 +467,8 @@ function render(d){
  var pc=panels.crypto;
  if(!t||t.status!=='ok')el('p','Tidak ada hasil: '+((t&&t.status)||'-'),'note',pc);else{
   trendBlock(pc,t,'BTC');
-  if(pp&&pp.status==='ok'){el('h3','Sinyal paper hari ini',null,pc);kpis(pc,[['Per tanggal',pp.as_of],['Gross',pct(pp.gross)],['Return 30 hari',pct(pp.ret_30d)],['Sejak lock',pct(pp.ret_since_lock)]]);paperTable(pc,pp);el('p',pp.note,'note',pc)}}
+  [pp,d.paper_alt].forEach(function(q){if(q&&q.status==='ok'){var lo=q.config.long_only;el('h3','Sinyal paper · '+(lo?'long_only (tanpa short)':'long_short (dengan short)')+' · lookback '+q.config.lookback,null,pc);kpis(pc,[['Per tanggal',q.as_of],['Gross',pct(q.gross)],['Return 30 hari',pct(q.ret_30d)],['Sejak lock',pct(q.ret_since_lock)]]);if(q.signals.length)paperTable(pc,q);else el('p','Tidak ada posisi (semua cash).','note',pc);}});
+  if(pp&&pp.status==='ok')el('p',pp.note+' Dua versi dijalankan berdampingan; keduanya sudah ada di 16 konfigurasi, jadi K tidak bertambah.','note',pc)}
  var pt=panels.tradfi;
  if(!tf||tf.status!=='ok')el('p','Belum ada hasil: '+((tf&&tf.status)||'-')+((tf&&tf.detail)?' — '+tf.detail:''),'note',pt);else{
   kpis(pt,[['Aset',tf.universe.length],['Data',tf.coverage.start+' → '+tf.coverage.end,true],['Biaya / sisi',f(tf.costs.fee_bps,1)+' + '+f(tf.costs.slip_bps,1)+' bps'],['Pembanding',tf.bench||'–']]);

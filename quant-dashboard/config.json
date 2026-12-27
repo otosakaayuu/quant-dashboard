@@ -118,5 +118,10 @@
       "z_in": 1.5,
       "cost_bps": 7.5
     }
+  },
+  "paper_alt": {
+    "lookback": 40,
+    "target_vol": 0.1,
+    "long_only": false
   }
 }
