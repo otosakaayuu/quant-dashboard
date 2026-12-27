@@ -12,7 +12,7 @@
   --bg:#f4f3ee;--surface:#fffefb;--sunk:#f0eee7;--ink:#1c2024;--mut:#5f6770;--line:#e1ded3;
   --acc:#2457c5;--acc-bg:#e6edfb;
   --ok:#17794a;--ok-bg:#e1f2e8;--bad:#b4281f;--bad-bg:#fbe6e3;--wait:#8a5d00;--wait-bg:#fbf0d3;
-  --long:#17794a;--short:#b4281f;
+  --long:#17794a;--short:#b4281f;--amber:#d08a1f;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:light;
@@ -21,17 +21,17 @@
   --bg:#0e1115;--surface:#161a20;--sunk:#1c2128;--ink:#e7e5dd;--mut:#98a2ad;--line:#2a313a;
   --acc:#82a8ff;--acc-bg:#1b2a47;
   --ok:#5cc58a;--ok-bg:#16301f;--bad:#ff9087;--bad-bg:#3a1e1c;--wait:#e8b64d;--wait-bg:#38300f;
-  --long:#5cc58a;--short:#ff9087;color-scheme:dark}}
+  --long:#5cc58a;--short:#ff9087;--amber:#e8b64d;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1115;--surface:#161a20;--sunk:#1c2128;--ink:#e7e5dd;--mut:#98a2ad;--line:#2a313a;
   --acc:#82a8ff;--acc-bg:#1b2a47;
   --ok:#5cc58a;--ok-bg:#16301f;--bad:#ff9087;--bad-bg:#3a1e1c;--wait:#e8b64d;--wait-bg:#38300f;
-  --long:#5cc58a;--short:#ff9087;color-scheme:dark}
+  --long:#5cc58a;--short:#ff9087;--amber:#e8b64d;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.num,td.n,.kpi b,.tile .big{font-family:var(--mono);font-feature-settings:"tnum"}
+.num,td.n,.kpi b{font-family:var(--mono);font-feature-settings:"tnum"}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -39,12 +39,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-w
 .brand{font-weight:600;letter-spacing:-.01em;margin-right:8px;white-space:nowrap}
 .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .links::-webkit-scrollbar{display:none}
-.links a{color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.88rem;white-space:nowrap}
+.links a{color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.88rem;white-space:nowrap;transition:background .2s,color .2s}
 .links a:hover{background:var(--sunk);color:var(--ink)}
 .tbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;height:32px;padding:0 10px;font:inherit;font-size:.82rem;cursor:pointer}
 .tbtn:hover{background:var(--sunk)}
 
-/* header */
+/* hero */
 header.hero{padding:30px 0 6px}
 .eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 h1{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;letter-spacing:-.02em;margin:.25em 0 .35em;font-weight:600;text-wrap:balance}
@@ -55,17 +55,13 @@ h1{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;letter-spacing:-.02em;mar
 .pill.wait{background:var(--wait-bg);border-color:transparent;color:var(--wait)}
 .pill.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
 
-/* badge */
 .badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:1px 10px;font-size:.76rem;font-weight:600;white-space:nowrap;line-height:1.7}
-.badge.lulus{background:var(--ok-bg);color:var(--ok)}
-.badge.gagal{background:var(--bad-bg);color:var(--bad)}
+.badge.lulus,.badge.long{background:var(--ok-bg);color:var(--ok)}
+.badge.gagal,.badge.short{background:var(--bad-bg);color:var(--bad)}
 .badge.menunggu,.badge.catatan{background:var(--wait-bg);color:var(--wait)}
-.badge.netral{background:var(--sunk);color:var(--mut)}
-.badge.long{background:var(--ok-bg);color:var(--long)}
-.badge.short{background:var(--bad-bg);color:var(--short)}
+.badge.netral,.badge.belum{background:var(--sunk);color:var(--mut)}
 
-/* sections */
-section{scroll-margin-top:66px;margin:28px 0}
+section{scroll-margin-top:66px;margin:30px 0}
 .sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .sh h2{font-size:1.2rem;margin:0;letter-spacing:-.01em;font-weight:600}
 .sh .code{font:500 .72rem var(--mono);color:var(--acc);background:var(--acc-bg);padding:1px 8px;border-radius:6px}
@@ -74,16 +70,59 @@ section{scroll-margin-top:66px;margin:28px 0}
 .card + .card{margin-top:14px}
 h3{font-size:.95rem;margin:20px 0 8px;font-weight:600}
 
-/* tiles */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;min-width:0}
-a.tile:hover{border-color:var(--acc)}
-.tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tile .code{font:500 .72rem var(--mono);color:var(--mut)}
-.tile .name{font-weight:500;margin-top:4px}
-.tile .big{font-size:1.25rem;font-weight:500;margin-top:6px;letter-spacing:-.02em}
-.tile .sub{font-size:.8rem;color:var(--mut)}
-.tile.muted{background:var(--sunk);border-style:dashed}
+/* mulai */
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--sunk);margin:8px 0 10px}
+.stack i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.sleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.86rem;color:var(--mut);margin-bottom:6px}
+.sleg b{font-family:var(--mono);color:var(--ink);font-size:1rem;margin-right:5px}
+.sleg span{display:inline-flex;align-items:center}
+.sleg em{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.why{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.why li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:10px 12px;background:var(--sunk);border-radius:10px}
+.why b{font-weight:600}
+.why span{color:var(--mut);font-size:.9rem;grid-column:2}
+.why .wn{grid-column:1;grid-row:1}
+.why .wt{grid-column:2;grid-row:1}
+
+/* strategi */
+.grp{font:500 .75rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:96px 1fr;gap:4px 14px;min-width:0;transition:transform .25s,border-color .25s,box-shadow .25s}
+.scard:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}
+.scard.sub{margin-left:22px;border-left:3px solid var(--acc)}
+.scard .ill{grid-row:1/4;align-self:center}
+.scard .tp{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.scard .id{font:500 .72rem var(--mono);color:var(--mut)}
+.scard .nm{font-weight:600}
+.scard .how{font-size:.86rem;color:var(--mut);margin:0}
+.scard .res{font-size:.84rem;margin:2px 0 0}
+.scard a{font-size:.82rem;color:var(--acc);text-decoration:none}
+.scard a:hover{text-decoration:underline}
+@media (max-width:420px){.scard{grid-template-columns:1fr}.scard .ill{grid-row:auto}.scard.sub{margin-left:12px}}
+
+/* ilustrasi */
+.ill svg{width:96px;height:48px;display:block;overflow:visible}
+.i-ln{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.i-ln.b{stroke:var(--amber)}
+.i-ln.g{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:3 3}
+.i-dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 3s ease-in-out infinite}
+.i-fg{fill:var(--ok)}.i-fr{fill:var(--bad)}.i-fa{fill:var(--acc)}.i-fb{fill:var(--amber)}
+.i-bx{fill:var(--sunk);stroke:var(--line)}
+.i-up{animation:iup 3s ease-in-out infinite}
+.i-dn{animation:idn 3s ease-in-out infinite}
+.i-coin{animation:icoin 2.4s ease-in-out infinite alternate}
+.i-ring{fill:none;stroke:var(--amber);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:iring 2s ease-out infinite}
+.i-bar{transform-box:fill-box;transform-origin:center bottom;animation:ibar 1.6s ease-in-out infinite alternate}
+.i-pu{animation:ipu 2s ease-in-out infinite}
+.i-bl{animation:ibl 1.6s ease-in-out infinite}
+@keyframes dr{0%{stroke-dashoffset:1}55%,100%{stroke-dashoffset:0}}
+@keyframes iup{0%,15%{transform:translateY(0)}55%,100%{transform:translateY(-12px)}}
+@keyframes idn{0%,15%{transform:translateY(0)}55%,100%{transform:translateY(12px)}}
+@keyframes icoin{from{transform:translateX(0)}to{transform:translateX(56px)}}
+@keyframes iring{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes ibar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes ipu{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes ibl{0%,100%{opacity:.2}50%{opacity:1}}
 
 /* kpi */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:2px 0 16px}
@@ -92,9 +131,14 @@ a.tile:hover{border-color:var(--acc)}
 .kpi b{display:block;font-size:1.15rem;font-weight:500;margin-top:2px;overflow-wrap:anywhere}
 .kpi.wide{grid-column:span 2}
 .kpi.wide b{font-family:var(--sans);font-size:1rem;font-weight:500}
-
-/* verdict */
 .verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-weight:600;font-size:1.05rem}
+
+/* tabs */
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px;margin:0 0 14px}
+.seg button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:.88rem;padding:6px 14px;border-radius:8px;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.panel{animation:fadeup .45s both}
+.panel[hidden]{display:none}
 
 /* gates */
 .gates{list-style:none;margin:0 0 6px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -120,7 +164,7 @@ td.l{text-align:left}
 td.n{font-size:.83rem}
 .pos{color:var(--long)}.neg{color:var(--short)}
 .chip{font:500 .8rem var(--mono);background:var(--sunk);border-radius:6px;padding:1px 7px}
-.bar{display:inline-block;height:7px;border-radius:4px;vertical-align:middle;margin-right:8px;min-width:2px}
+.bar{display:inline-block;height:7px;border-radius:4px;vertical-align:middle;margin-right:8px;min-width:2px;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
 .bar.long{background:var(--long)}.bar.short{background:var(--short)}
 .maxh{max-height:420px;overflow:auto}
 
@@ -134,20 +178,65 @@ td.n{font-size:.83rem}
 .note{color:var(--mut);font-size:.82rem;margin:10px 0 0;max-width:78ch}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--acc);font-size:.88rem;padding:4px 0}
-.how{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:14px}
-.how ul{margin:6px 0 12px;padding-left:18px;color:var(--mut);font-size:.9rem}
-.how li{margin:3px 0}
+details[open]>*:not(summary){animation:fadeup .35s both}
+.how-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:14px}
+.how-box ul{margin:6px 0 12px;padding-left:18px;color:var(--mut);font-size:.9rem}
+.how-box li{margin:3px 0}
 .warn{background:var(--wait-bg);color:var(--wait);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.88rem}
 .warn summary{color:inherit;font-weight:600}
 .warn div{margin-top:4px;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 footer{margin:36px 0 48px;color:var(--mut);font-size:.82rem;border-top:1px solid var(--line);padding-top:14px}
+
+/* animasi masuk */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv .scard,.rv .why li,.rv .gates li{opacity:0}
+.rv.in .scard,.rv.in .why li,.rv.in .gates li{animation:fadeup .55s both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:2px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv,.rv .scard,.rv .why li,.rv .gates li{opacity:1;transform:none}
+  .i-dr{stroke-dashoffset:0}
+}
 @media (max-width:560px){
   .gates li{grid-template-columns:24px 1fr auto}
   .gates .gid{display:none}
   .kpi.wide{grid-column:span 1}
   .brand{display:none}
 }
+/* v2 */
+.stages{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.stages li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 12px;background:var(--sunk);border-radius:10px}
+.stages .nm{font-weight:600}
+.stages .nx{grid-column:1/-1;color:var(--mut);font-size:.84rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.step{background:var(--sunk);border-radius:10px;padding:9px 10px;font-size:.8rem;color:var(--mut);position:relative;overflow:hidden}
+.step b{display:block;color:var(--ink);font-size:.86rem;margin-bottom:2px}
+.step i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--acc);transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:560px){.steps{grid-template-columns:1fr 1fr}}
+.prog{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--mut);margin:4px 0 0}
+.mini b{font-family:var(--mono);color:var(--ink);font-weight:500}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 8px}
+.reg{background:var(--sunk);border-radius:10px;padding:10px 12px}
+.reg span{font-size:.76rem;color:var(--mut)}
+.reg b{display:block;font:500 1.05rem var(--mono);margin:2px 0 6px}
+.reg .rb{height:7px;border-radius:4px;width:2px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.rb.pos{background:var(--long)}.rb.neg{background:var(--short)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--mut);font:inherit;font-size:.84rem;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{background:var(--acc-bg);color:var(--acc);border-color:transparent;font-weight:600}
+.heat td{text-align:center}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;font-size:.82rem;margin-top:6px}
+.kv span{color:var(--mut)}.kv b{font:500 .8rem var(--mono);color:var(--ink);float:right}
+.kv div{border-bottom:1px dashed var(--line);padding:2px 0;overflow:hidden}
+.hint{background:var(--wait-bg);color:var(--wait);border-radius:10px;padding:8px 12px;font-size:.86rem;margin:8px 0}
+.hint.ok{background:var(--ok-bg);color:var(--ok)}
+
 </style>
 </head>
 <body>
@@ -159,36 +248,46 @@ footer{margin:36px 0 48px;color:var(--mut);font-size:.82rem;border-top:1px solid
 
 <main class="wrap">
 <header class="hero">
-  <div class="eyebrow">Hyperliquid · riset publik</div>
-  <h1>Strategi mana yang masih layak diuji?</h1>
-  <p class="lead">Semua angka dihitung otomatis dari data publik, setelah biaya. Tidak ada API key dan tidak ada order. Ini riset, bukan bukti dan bukan saran keuangan.</p>
+  <div class="eyebrow">Hyperliquid · riset publik · v2</div>
+  <h1>Strategi mana yang benar-benar punya edge?</h1>
+  <p class="lead">Semua angka dihitung otomatis dari data publik, setelah biaya dan funding. Tidak ada API key dan tidak ada order. Ini riset, bukan bukti dan bukan saran keuangan.</p>
   <div class="pills" id="pills"></div>
   <div id="warn"></div>
-  <details class="how"><summary>Cara membaca halaman ini</summary>
+  <details class="how-box"><summary>Cara membaca halaman ini</summary>
     <ul>
-      <li><b>Sharpe</b>: return dibagi risiko, disetahunkan. Di atas 1 bagus, tapi baru berarti kalau bertahan di data baru.</li>
-      <li><b>Gerbang</b>: syarat lulus yang ditetapkan sebelum melihat hasil. <b>Menunggu</b> artinya butuh data setelah tanggal kunci (<i>lock_date</i>).</li>
-      <li><b>Eksplorasi</b>: kita melihat data lama berulang kali, jadi hasilnya hanya petunjuk. <b>Uji maju</b> memakai data yang belum pernah dilihat saat konfigurasi dipilih.</li>
-      <li><b>Half-life</b>: berapa hari selisih funding hilang separuhnya. Terlalu pendek berarti biaya buka-tutup memakan keuntungannya.</li>
+      <li><b>Sharpe</b>: return dibagi risiko, disetahunkan. Selang dalam kurung adalah rentang 90% dari bootstrap: kalau rentangnya menyentuh nol, hasilnya belum meyakinkan.</li>
+      <li><b>Alpha dan beta</b>: beta adalah ikut-ikutan BTC. Alpha adalah untung di luar itu. Strategi yang untungnya cuma beta bukan edge.</li>
+      <li><b>Kondisi pasar</b>: hasil dipecah saat BTC sedang naik dan turun. Strategi yang untung hanya di satu kondisi patut dicurigai.</li>
+      <li><b>Tahap bukti</b>: backtest tanpa penyetelan, lalu uji maju 90 hari, lalu 1 tahun. Backtest bagus itu syarat, bukan bukti.</li>
+      <li><b>Sebelum biaya vs sesudah</b>: banyak strategi cepat terlihat hebat sebelum biaya dan hilang sesudahnya. Tabel sensitivitas biaya menunjukkan di biaya berapa strategi masih hidup.</li>
     </ul>
   </details>
 </header>
 <div id="app"></div>
-<footer>Daftar koin tetap (bias bertahan hidup). Data harian saja, tidak merekam order book, tidak bisa menguji market making. Perubahan konfigurasi: <span class="num">config.json</span>.</footer>
+<footer>Semua parameter dari literatur dan dikunci sebelum melihat hasil. Universe dibekukan dari volume saat pertama dijalankan (bias bertahan hidup). Desain v2 dipilih setelah melihat kegagalan v1, jadi jumlah percobaan ditambah. Perubahan konfigurasi: <span class="num">config.json</span> (folder dalam) akan memulai ulang uji maju.</footer>
 </main>
 
 <script>
 (function(){
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var app=document.getElementById('app');
 function el(t,txt,cls,parent){var e=document.createElement(t);if(txt!==undefined&&txt!==null)e.textContent=txt;if(cls)e.className=cls;if(parent)parent.appendChild(e);return e}
 function f(v,d,suf){if(v===null||v===undefined||v!==v)return '–';return Number(v).toFixed(d===undefined?2:d)+(suf||'')}
 function pct(v,d){return (v===null||v===undefined)?'–':f(v*100,d===undefined?1:d,'%')}
 function sgn(v){return v>0?'pos':(v<0?'neg':'')}
-var LBL={lulus:'Lulus',gagal:'Gagal',menunggu:'Menunggu',catatan:'Catatan',netral:'–'};
+var LBL={lulus:'Lulus',gagal:'Gagal',menunggu:'Menunggu uji maju',belum:'Belum bisa diuji',catatan:'Catatan',netral:'–'};
 function badge(k,parent,txt){return el('span',txt||LBL[k]||k,'badge '+k,parent)}
 function verdictKind(v){return v==='LULUS semua gerbang'?'lulus':(v==='BELUM lulus'?'gagal':'menunggu')}
+var NS='http://www.w3.org/2000/svg';
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 
-/* theme */
+/* kemunculan saat di-scroll */
+var io=(!RM&&'IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(e.target._vis){e.target._vis();e.target._vis=null}io.unobserve(e.target)}})},{threshold:.1}):null;
+function rv(e){e.classList.add('rv');if(io)io.observe(e);else e.classList.add('in');return e}
+function onVis(e,fn){if(!io){fn();return}e._vis=fn;io.observe(e)}
+function countUp(e,to){e.textContent=RM?to:0;if(RM)return;onVis(e,function(){var t0=null;function st(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/900);e.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(st)}requestAnimationFrame(st)})}
+
+/* tema */
 (function(){
  var b=document.getElementById('themebtn');
  function cur(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
@@ -198,13 +297,33 @@ function verdictKind(v){return v==='LULUS semua gerbang'?'lulus':(v==='BELUM lul
  label();
 })();
 
-/* building blocks */
+/* ilustrasi kecil beranimasi */
+var ILL={
+ trend:[['path',{d:'M4 40 L18 30 L28 35 L44 18 L58 24 L76 8 L90 4',pathLength:1,class:'i-ln i-dr'}],['circle',{cx:90,cy:4,r:3.5,class:'i-fa i-pu'}]],
+ factor:[['circle',{cx:22,cy:26,r:5,class:'i-fg i-up'}],['circle',{cx:44,cy:26,r:5,class:'i-fg i-up',style:'animation-delay:.15s'}],['circle',{cx:66,cy:26,r:5,class:'i-fg i-up',style:'animation-delay:.3s'}],
+  ['circle',{cx:33,cy:26,r:5,class:'i-fr i-dn'}],['circle',{cx:55,cy:26,r:5,class:'i-fr i-dn',style:'animation-delay:.15s'}],['circle',{cx:77,cy:26,r:5,class:'i-fr i-dn',style:'animation-delay:.3s'}]],
+ funding:[['rect',{x:2,y:14,width:24,height:20,rx:5,class:'i-bx'}],['rect',{x:70,y:14,width:24,height:20,rx:5,class:'i-bx'}],['circle',{cx:22,cy:24,r:5,class:'i-fb i-coin'}],['path',{d:'M30 24 H66',class:'i-ln g'}]],
+ pairs:[['path',{d:'M4 30 C22 6 34 6 48 22 S74 40 92 18',pathLength:1,class:'i-ln i-dr'}],['path',{d:'M4 18 C22 40 34 40 48 26 S74 10 92 22',pathLength:1,class:'i-ln b i-dr',style:'animation-delay:.2s'}]],
+ leadlag:[['path',{d:'M4 34 L20 28 L32 12 L46 22 L60 8 L74 16',pathLength:1,class:'i-ln i-dr'}],['path',{d:'M16 36 L32 30 L44 14 L58 24 L72 10 L86 18',pathLength:1,class:'i-ln b i-dr',style:'animation-delay:.5s'}]],
+ event:[['path',{d:'M2 34 H34 L40 6 L46 40 L52 34 H94',class:'i-ln'}],['circle',{cx:40,cy:6,r:8,class:'i-ring'}]],
+ mm:[['rect',{x:12,y:10,width:10,height:30,rx:2,class:'i-fg i-bar'}],['rect',{x:26,y:10,width:10,height:30,rx:2,class:'i-fg i-bar',style:'animation-delay:.3s'}],['rect',{x:40,y:10,width:10,height:30,rx:2,class:'i-fg i-bar',style:'animation-delay:.6s'}],
+  ['rect',{x:56,y:10,width:10,height:30,rx:2,class:'i-fr i-bar',style:'animation-delay:.2s'}],['rect',{x:70,y:10,width:10,height:30,rx:2,class:'i-fr i-bar',style:'animation-delay:.5s'}],['rect',{x:84,y:10,width:10,height:30,rx:2,class:'i-fr i-bar',style:'animation-delay:.8s'}]],
+ arb:[['path',{d:'M4 12 H92',class:'i-ln'}],['path',{d:'M4 36 H92',class:'i-ln b'}],['path',{d:'M48 16 V32',class:'i-ln g i-bl'}],['circle',{cx:48,cy:24,r:3.5,class:'i-fa i-bl'}]],
+ gap:[['path',{d:'M2 30 L14 24 L26 28 L38 18',class:'i-ln'}],['path',{d:'M38 18 L58 36',class:'i-ln g i-bl'}],['path',{d:'M58 36 L70 30 L82 34 L94 26',class:'i-ln'}]],
+ ml:[['path',{d:'M14 10 L48 24 L82 10 M14 38 L48 24 L82 38 M14 24 L48 24 L82 24',class:'i-ln g'}],
+  ['circle',{cx:14,cy:10,r:4.5,class:'i-fa i-pu'}],['circle',{cx:14,cy:24,r:4.5,class:'i-fa i-pu',style:'animation-delay:.3s'}],['circle',{cx:14,cy:38,r:4.5,class:'i-fa i-pu',style:'animation-delay:.6s'}],
+  ['circle',{cx:48,cy:24,r:5.5,class:'i-fb i-pu',style:'animation-delay:.9s'}],
+  ['circle',{cx:82,cy:10,r:4.5,class:'i-fg i-pu',style:'animation-delay:1.2s'}],['circle',{cx:82,cy:24,r:4.5,class:'i-fg i-pu',style:'animation-delay:1.5s'}],['circle',{cx:82,cy:38,r:4.5,class:'i-fg i-pu',style:'animation-delay:1.8s'}]]
+};
+function illus(kind,parent){var w=el('div',null,'ill',parent),sv=S('svg',{viewBox:'0 0 96 48','aria-hidden':'true'},w);(ILL[kind]||[]).forEach(function(x){S(x[0],x[1],sv)});return w}
+
+/* blok umum */
 function section(id,code,title,lead){
  var s=el('section');s.id=id;var h=el('div',null,'sh',s);
  if(code)el('span',code,'code',h);el('h2',title,null,h);
  if(lead)el('p',lead,'sec-lead',s);
  app.appendChild(s);return s}
-function card(parent){return el('div',null,'card',parent)}
+function card(parent){return rv(el('div',null,'card',parent))}
 function kpis(parent,items){var k=el('div',null,'kpis',parent);items.forEach(function(i){var d=el('div',null,'kpi'+(i[2]?' wide':''),k);el('span',i[0],null,d);el('b',i[1],null,d)})}
 function table(parent,cols,rows,opt){
  var w=el('div',null,'tw'+((opt&&opt.maxh)?' maxh':''),parent),t=el('table',null,null,w),tr=el('tr',null,null,el('thead',null,null,t));
@@ -213,13 +332,14 @@ function table(parent,cols,rows,opt){
  rows.forEach(function(r){var x=el('tr',null,null,tb);cols.forEach(function(c,i){var td=el('td',null,(c.l?'l ':'')+(c.n?'n':''),x);c.r(r,td,i)})});
  return t}
 function gatesList(parent,gs){
- var ul=el('ul',null,'gates',parent);
- gs.forEach(function(g){var li=el('li',null,null,ul);var ic=el('span',g.status==='lulus'?'✓':(g.status==='gagal'?'✕':'…'),'ic '+g.status,li);
+ var ul=rv(el('ul',null,'gates',parent));
+ gs.forEach(function(g,i){var li=el('li',null,null,ul);li.style.setProperty('--i',i);el('span',g.status==='lulus'?'✓':(g.status==='gagal'?'✕':'…'),'ic '+g.status,li);
   el('span',g.id,'gid',li);var t=el('div',g.text,'gt',li);
   el('span',(g.value===null||g.value===undefined)?(g.note?'':'–'):f(g.value,3),'gv',li);
   if(g.note){t.appendChild(document.createElement('br'));el('span',g.note,'note',t).style.margin='0'}})}
 
-/* chart */
+/* grafik ekuitas */
+var cpN=0;
 function equity(parent,eq,bench){
  bench=bench||'BTC';
  if(!eq||!eq.dates||eq.dates.length<2){el('p','Belum ada kurva.','note',parent);return}
@@ -233,17 +353,19 @@ function equity(parent,eq,bench){
  function X(i){return PL+i*(W-PL-PR)/(n-1)}
  function Y(v){return H-PB-(Math.log(v)-lo)/(hi-lo)*(H-PB-PT)}
  var wrap=el('div',null,'chart',parent);
- var ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.setAttribute('role','img');sv.setAttribute('aria-label','Kurva ekuitas skala log');
- function mk(t,a,p){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
- function tx(x,y,t,anc){var e=mk('text',{x:x,y:y,'font-size':11,fill:'currentColor',opacity:.6,'font-family':'IBM Plex Mono, monospace'});if(anc)e.setAttribute('text-anchor',anc);e.textContent=t}
+ var sv=S('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Kurva ekuitas skala log'});
+ var cid='cp'+(++cpN),defsEl=S('defs',{},sv),cp=S('clipPath',{id:cid},defsEl),cr=S('rect',{x:0,y:0,height:H},cp);cr.style.width=(RM?W:0)+'px';
+ function tx(x,y,t,anc){var e=S('text',{x:x,y:y,'font-size':11,fill:'currentColor',opacity:.6,'font-family':'IBM Plex Mono, monospace'},sv);if(anc)e.setAttribute('text-anchor',anc);e.textContent=t}
  var ticks=[mn,1,mx].filter(function(v,i,a){return a.indexOf(v)===i});
- ticks.forEach(function(v){mk('line',{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:'currentColor','stroke-opacity':v===1?.28:.1,'stroke-dasharray':v===1?'':'2 4'});tx(PL-6,Y(v)+4,v.toFixed(2)+'×','end')});
- defs.forEach(function(x){var d=eq[x.k].map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('');var a={d:d,fill:'none',stroke:x.c,'stroke-width':x.w,'stroke-linejoin':'round'};if(x.d)a['stroke-dasharray']=x.d;mk('path',a)});
+ ticks.forEach(function(v){S('line',{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:'currentColor','stroke-opacity':v===1?.28:.1,'stroke-dasharray':v===1?'':'2 4'},sv);tx(PL-6,Y(v)+4,v.toFixed(2)+'×','end')});
+ var g=S('g',{'clip-path':'url(#'+cid+')'},sv);
+ defs.forEach(function(x){var d=eq[x.k].map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('');var a={d:d,fill:'none',stroke:x.c,'stroke-width':x.w,'stroke-linejoin':'round'};if(x.d)a['stroke-dasharray']=x.d;S('path',a,g)});
  tx(PL,H-8,eq.dates[0]);tx(W-PR,H-8,eq.dates[n-1],'end');
- var vl=mk('line',{y1:PT,y2:H-PB,stroke:'currentColor','stroke-opacity':.35,visibility:'hidden'});
- var dots=defs.map(function(x){return mk('circle',{r:3.6,fill:x.c,stroke:'var(--surface)','stroke-width':1.5,visibility:'hidden'})});
- var hit=mk('rect',{x:PL,y:PT,width:W-PL-PR,height:H-PT-PB,fill:'transparent'});
+ var vl=S('line',{y1:PT,y2:H-PB,stroke:'currentColor','stroke-opacity':.35,visibility:'hidden'},sv);
+ var dots=defs.map(function(x){return S('circle',{r:3.6,fill:x.c,stroke:'var(--surface)','stroke-width':1.5,visibility:'hidden'},sv)});
+ var hit=S('rect',{x:PL,y:PT,width:W-PL-PR,height:H-PT-PB,fill:'transparent'},sv);
  wrap.appendChild(sv);
+ if(!RM)onVis(wrap,function(){cr.style.transition='width 1.6s cubic-bezier(.3,.6,.2,1)';cr.style.width=W+'px'});
  var tip=el('div',null,'tip',wrap);
  function show(ev){
   var r=sv.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width;
@@ -279,127 +401,199 @@ function paperTable(parent,p,limit){
   {h:'Bobot',n:1,r:function(r,td){var bar=el('span',null,'bar '+(r.side==='long'?'long':'short'),td);bar.style.width=Math.max(2,Math.abs(r.weight)/mx*70)+'px';td.appendChild(document.createTextNode(pct(r.weight)))}},
   {h:'Harga',n:1,r:function(r,td){td.textContent=r.price}}],sig,{maxh:(sig.length>12)})}
 
-/* render */
+/* ---- v2 ---- */
+ILL.portfolio=[['rect',{x:10,y:26,width:12,height:16,rx:2,class:'i-fa i-bar'}],['rect',{x:28,y:18,width:12,height:24,rx:2,class:'i-fb i-bar',style:'animation-delay:.3s'}],['rect',{x:46,y:22,width:12,height:20,rx:2,class:'i-fg i-bar',style:'animation-delay:.6s'}],['path',{d:'M6 14 C26 10 46 8 90 4',pathLength:1,class:'i-ln i-dr'}]];
+function btKind(s){return s==='lolos'?'lulus':(s==='gagal'?'gagal':(s==='samar'?'menunggu':'belum'))}
+var TABN={T_LS:'Trend L/S',T_LO:'Trend long-only',SA_H:'Stat arb jam',SA_D:'Stat arb hari',SA_TF:'Stat arb TradFi',F_COMP:'Multi-faktor',C_FUND:'Carry',PORT:'Gabungan'};
+var BTL={lolos:'Backtest lolos',samar:'Backtest samar',gagal:'Backtest gagal',data:'Data belum cukup'};
+var FWL={menunggu:'Uji maju: menunggu',lulus:'Uji maju: lulus',gagal:'Uji maju: gagal'};
+var META={
+ T_LS:{ill:'trend',how:'Beli yang sedang naik dan jual yang sedang turun. Semua jangka waktu (20 sampai 160 hari) dirata-ratakan, tidak ada satu pemenang yang dipilih.'},
+ T_LO:{ill:'trend',sub:true,how:'Sama, tapi hanya boleh beli. Saat pasar turun posisinya kosong (cash).'},
+ SA_H:{ill:'pairs',how:'Buang efek pasar dari tiap koin (PCA). Sisa geraknya cenderung kembali ke normal, jadi dipasang taruhan balik. Dihitung tiap jam.'},
+ SA_D:{ill:'pairs',sub:true,how:'Mesin yang sama pada candle harian, seperti di paper aslinya.'},
+ SA_TF:{ill:'pairs',sub:true,how:'Mesin yang sama pada saham, indeks, FX, dan komoditas di trade.xyz.'},
+ F_COMP:{ill:'factor',how:'Urutkan koin dengan 4 sinyal (momentum, reversal, volatilitas rendah, funding rendah). Beli sepertiga teratas, jual sepertiga terbawah.'},
+ C_FUND:{ill:'funding',how:'Pegang koin dengan funding tertinggi: short perp + beli spot, lalu terima funding. Batas atas, karena risiko basis tidak dimodelkan.'},
+ PORT:{ill:'portfolio',how:'Gabungan strategi utama dengan bobot risiko sama. Menguji apakah beberapa edge kecil yang tidak searah bisa saling menutup.'}
+};
+var NOTYET=[
+ ['Market making','Pasang harga beli dan jual bersamaan, ambil selisihnya.','Butuh order book per detik dan proses yang jalan terus. Tidak bisa dari GitHub.','mm'],
+ ['Event dan forced flow','Ikut arus paksa: likuidasi massal, unlock, listing.','Butuh data likuidasi dan order book yang direkam terus-menerus.','event'],
+ ['Arbitrase antar bursa','Beli di bursa murah, jual di bursa mahal.','Butuh kecepatan milidetik dan inventaris di dua bursa.','arb'],
+ ['Gap akhir pekan HIP-3','Harga TradFi di trade.xyz menyimpang saat pasar aslinya tutup.','Butuh harga asli saham/indeks sebagai pembanding. Belum ada sumber gratis.','gap'],
+ ['ML / RL','Model belajar pola dari banyak fitur.','Mudah overfit. Baru masuk akal setelah ada hipotesis dan data yang banyak.','ml']
+];
+function f1(v,d){return f(v,d===undefined?2:d)}
+function stageNext(it){
+ if(it.bt_status==='data')return it.detail||'Menunggu data menumpuk.';
+ if(it.bt_status==='gagal')return 'Dibuang. Hidup lagi hanya bila biaya turun jauh (lihat sensitivitas biaya).';
+ var n=(it.fwd&&it.fwd.n_fwd)||0;
+ if(it.status==='lulus')return 'Uji maju lulus ('+n+' hari). Lanjut sampai 1 tahun.';
+ if(it.status==='gagal')return 'Uji maju jelas negatif ('+n+' hari). Dihentikan.';
+ return (it.bt_status==='lolos'?'Backtest lolos. ':'Backtest belum meyakinkan. ')+'Uji maju '+n+' dari 90 hari.'}
+function eqCaveat(it){
+ var r=it.regime||{},a=r.naik||{},b=r.turun||{};
+ if(a.ann_ret===null||b.ann_ret===null||a.ann_ret===undefined||b.ann_ret===undefined)return null;
+ if(a.ann_ret>0&&b.ann_ret<=0)return 'Untung hanya saat pasar naik. Itu lebih mirip ikut pasar daripada edge.';
+ if(b.ann_ret>0&&a.ann_ret<=0)return 'Untung hanya saat pasar turun. Cek apakah ini cuma short yang kebetulan benar di pasar jatuh.';
+ if(a.ann_ret>0&&b.ann_ret>0)return '__ok';
+ return null}
+
 function render(d){
  var pills=document.getElementById('pills'),warn=document.getElementById('warn'),links=document.getElementById('links');
- if(d.status!=='ok'){
-  var w=el('div','Belum ada data. Jalankan workflow "Update dashboard" di tab Actions. Status: '+(d.status||'?'),'warn',warn);return}
- var c=d.coverage||{};
+ var v=d.v2||{};
  var p1=el('span',null,'pill',pills);el('span','Diperbarui ',null,p1);el('b',(d.generated_at||'').replace('T',' ').replace(/\+00:00$/,' UTC'),'num',p1);
- var p2=el('span',null,'pill',pills);el('span','Data ',null,p2);el('b',c.start+' → '+c.end+' ('+c.days+' hari)','num',p2);
- var p3=el('span',null,'pill',pills);el('b',(d.universe||[]).length+' koin',null,p3);
- var pm=el('span',null,'pill '+(d.mode==='eksplorasi'?'wait':'ok'),pills);
- pm.textContent=d.mode==='eksplorasi'?'Mode eksplorasi · lock_date belum diisi':'Uji maju sejak '+d.lock_date;
-
- /* catatan fetch */
+ if(v.status==='ok'){
+  var p2=el('span',null,'pill ok',pills);p2.textContent='v2 terkunci sejak '+v.lock;
+  var p3=el('span',null,'pill',pills);el('b',(v.universe||[]).length+' koin',null,p3);
+  var p4=el('span',null,'pill',pills);el('span','K ',null,p4);el('b',String(v.k),'num',p4);el('span',' · z ',null,p4);el('b',f(v.z,2),'num',p4);
+ }
  var fe=d.fetch||{},er=[];
  Object.keys(fe.hl_errors||{}).forEach(function(k){er.push('Hyperliquid '+k+': '+fe.hl_errors[k])});
+ Object.keys(fe.v2_errors||{}).forEach(function(k){er.push('v2 '+k+': '+fe.v2_errors[k])});
+ Object.keys(fe.h1_errors||{}).forEach(function(k){er.push('Per jam '+k+': '+fe.h1_errors[k])});
  Object.keys(fe.lighter_errors||{}).forEach(function(k){er.push('Lighter '+k+': '+fe.lighter_errors[k])});
- Object.keys(d.skipped||{}).forEach(function(k){er.push('Dilewati '+k+': '+d.skipped[k])});
  var te=Object.keys(fe.tradfi_errors||{});
- if(te.length)er.push('TradFi: '+te.length+' pasar/langkah gagal, contoh: '+te.slice(0,3).map(function(k){return k+' ('+String(fe.tradfi_errors[k]).slice(0,80)+')'}).join('; '));
- if(er.length){var dt=el('details',null,'warn',warn);el('summary','Catatan pengambilan data ('+er.length+')',null,dt);er.slice(0,14).forEach(function(x){el('div',x,null,dt)})}
+ if(te.length)er.push('TradFi: '+te.length+' langkah gagal, contoh: '+te.slice(0,3).map(function(k){return k+' ('+String(fe.tradfi_errors[k]).slice(0,80)+')'}).join('; '));
+ if(er.length){var dt=el('details',null,'warn',warn);el('summary','Catatan pengambilan data ('+er.length+')',null,dt);er.slice(0,16).forEach(function(x){el('div',x,null,dt)})}
+ [['mulai','Mulai'],['strategi','Strategi'],['bukti','Bukti'],['portofolio','Portofolio'],['data','Data'],['arsip','Arsip v1']].forEach(function(x){var a=el('a',x[1],null,links);a.href='#'+x[0]});
 
- var t=d.trend,fa=d.factor,fu=d.funding,tf=d.tradfi,pp=d.paper;
- var nav=[['ringkasan','Ringkasan'],['t1','Trend'],['paper','Paper'],['f1','Faktor'],['b1','Funding'],['t2','TradFi'],['h','Hipotesis']];
- nav.forEach(function(x){var a=el('a',x[1],null,links);a.href='#'+x[0]});
+ if(v.status!=='ok'){
+  var s0=section('mulai',null,'Mulai di sini','Mesin v2 belum menghasilkan angka.');
+  var c0=card(s0);el('p',(v.status==='galat'?'Galat: ':'Status: ')+(v.status||'tidak ada')+(v.detail?' — '+v.detail:''),'note',c0);
+  el('p','Penyebab paling umum: run pertama belum selesai menarik riwayat 60 koin. Jalankan "Run workflow" lagi setelah run pertama hijau.','note',c0);
+  archive(d);return}
 
- /* ringkasan */
- var s=section('ringkasan',null,'Ringkasan','Satu kartu per strategi. Klik untuk loncat ke rinciannya.');
- var tl=el('div',null,'tiles',s);
- function tile(href,code,name,kind,badgeTxt,big,sub,muted){
-  var a=el(href?'a':'div',null,'tile'+(muted?' muted':''),tl);if(href)a.href=href;
-  var top=el('div',null,'top',a);el('span',code,'code',top);if(kind)badge(kind,top,badgeTxt);
-  el('div',name,'name',a);el('div',big,'big',a);el('div',sub,'sub',a)}
- if(t&&t.status==='ok'){var bb=t.best||{};tile('#t1','T1','Trend lambat crypto',verdictKind(t.verdict),null,'Sharpe '+f(bb.sharpe_sel),'lookback '+bb.lookback+' hari · '+bb.mode+' · uji maju menunggu')}
- else tile('#t1','T1','Trend lambat crypto','netral',null,'–',(t&&t.status)||'tidak ada data');
- if(tf&&tf.status==='ok'&&tf.trend&&tf.trend.status==='ok'){var tb=tf.trend.best||{};tile('#t2','T2','Trend lambat TradFi',verdictKind(tf.trend.verdict),null,'Sharpe '+f(tb.sharpe_sel),tf.universe.length+' aset trade.xyz · '+tf.coverage.days+' hari')}
- else tile('#t2','T2','Trend lambat TradFi','netral',null,'–',(tf&&(tf.detail||tf.status))||'belum ada data');
- if(fa&&fa.status==='ok'){var ok=fa.ic.filter(function(r){return r.bh_pass}).length;tile('#f1','F1','Faktor lintas koin',ok>0?'lulus':'gagal',ok>0?'Lulus':'Tidak lulus',ok+' dari '+fa.ic.length,'faktor lolos koreksi uji ganda')}
- if(fu&&fu.status==='ok'){var okf=(fu.rows||[]).filter(function(r){return r.lighter&&r.lighter.status==='lulus'}).length;tile('#b1','B1','Selisih funding HL–Lighter',okf>0?'lulus':'gagal',okf>0?'Lulus':'Tidak lulus','half-life '+f(fu.median_half_life,1)+' hari','butuh sekitar 2–6 hari agar menutup biaya')}
- var hy=d.hypotheses;
- if(hy&&hy.status==='ok'){var nl=hy.items.filter(function(i){return i.status==='lulus'}).length;tile('#h','H','Papan hipotesis',nl>0?'lulus':'menunggu',nl>0?'Ada yang lulus':'Menunggu',hy.items.length+' ide','uji maju saja · K = '+hy.k_total+' percobaan')}
- if(pp&&pp.status==='ok')tile('#paper','Paper','Sinyal harian','catatan',null,'gross '+pct(pp.gross),'catatan sinyal, bukan order');
- tile(null,'Belum bisa','Market making, event, arbitrase venue','netral','Perlu server','–','butuh perekaman order book dan proses yang jalan terus',true);
+ var items=v.items||[],main=items.filter(function(i){return i.id!=='PORT'});
+ var byId={};items.forEach(function(i){byId[i.id]=i});
 
- /* T1 */
- s=section('t1','T1','Trend lambat · crypto','Beli yang sedang naik, jual atau tunai yang sedang turun, dengan ukuran posisi mengikuti volatilitas. 20 koin Hyperliquid, biaya dan funding dihitung.');
+ /* 1. mulai */
+ var s=section('mulai',null,'Mulai di sini','Semua strategi dirombak: parameter dari literatur, tanpa memilih pemenang, dan dipecah menurut kondisi pasar.');
  var cd=card(s);
- if(!t||t.status!=='ok')el('p','Tidak ada hasil: '+((t&&t.status)||'-'),'note',cd);else trendBlock(cd,t,'BTC');
+ el('h3','Apa yang berubah dari v1',null,cd).style.marginTop='0';
+ var ul=el('ul',null,'how-ul',cd);ul.style.cssText='margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:.9rem';
+ ['Trend: ansambel semua lookback, bukan satu pemenang dari 16 (mengurangi bias memilih).',
+  'Stat arb sungguhan (PCA + s-score) menggantikan pairs sederhana, per jam dan per hari.',
+  'Multi-faktor 4 sinyal dan carry funding menggantikan faktor dan selisih funding lama.',
+  'Setiap hasil dipecah: alpha vs beta BTC, saat pasar naik vs turun, dan sebelum vs sesudah biaya.'].forEach(function(t){el('li',t,null,ul)});
+ var cnt={lolos:0,samar:0,gagal:0,data:0};main.forEach(function(i){cnt[i.bt_status||'data']++});
+ var tot=main.length||1;
+ var st=el('div',null,'stack',cd);
+ [['lolos','var(--ok)'],['samar','var(--wait)'],['gagal','var(--bad)'],['data','var(--mut)']].forEach(function(x){var i=el('i',null,null,st);i.style.background=x[1];var w=(cnt[x[0]]/tot*100)+'%';if(RM)i.style.width=w;else onVis(st,function(){i.style.width=w})});
+ var lg=el('div',null,'sleg',cd);
+ [['lolos','var(--ok)','backtest lolos'],['samar','var(--wait)','backtest samar'],['gagal','var(--bad)','backtest gagal'],['data','var(--mut)','data belum cukup']].forEach(function(x){var sp=el('span',null,null,lg);var em=el('em',null,null,sp);em.style.background=x[1];var b=el('b',null,null,sp);countUp(b,cnt[x[0]]);sp.appendChild(document.createTextNode(x[2]))});
+ el('h3','Tahap bukti',null,cd);
+ var steps=el('div',null,'steps',cd);
+ [['1 · Backtest','Tanpa penyetelan, biaya penuh',1],['2 · Uji maju 90 hari','Data setelah tanggal kunci',0],['3 · Uji maju 1 tahun','Melewati beberapa kondisi pasar',0],['4 · Modal kecil','Hanya untuk menguji eksekusi',0]].forEach(function(x){
+  var b=el('div',null,'step',steps);el('b',x[0],null,b);b.appendChild(document.createTextNode(x[1]));var i=el('i',null,null,b);var w=x[2]?'100%':'0%';if(RM)i.style.width=w;else onVis(st,function(){i.style.width=w})});
+ var sl=rv(el('ul',null,'stages',cd));
+ main.forEach(function(it,i){var li=el('li',null,null,sl);li.style.setProperty('--i',i);el('span',it.name,'nm',li);badge(btKind(it.bt_status),li,BTL[it.bt_status]||it.bt_status);el('span',stageNext(it),'nx',li)});
+ el('h3','Yang belum bisa diuji, dan kenapa',null,cd);
+ var wl=rv(el('ul',null,'why',cd));
+ NOTYET.forEach(function(x,i){var li=el('li',null,null,wl);li.style.setProperty('--i',i);el('b',x[0],'wt',li);badge('belum',li,'Belum').className+=' wn';el('span',x[2],null,li)});
 
- /* paper */
- s=section('paper','Paper','Sinyal paper hari ini','Posisi yang akan diambil konfigurasi yang dikunci pada hari ini. Hanya catatan untuk dibandingkan nanti.');
- cd=card(s);
- if(!pp||pp.status!=='ok')el('p','Tidak ada: '+((pp&&pp.status)||'-'),'note',cd);else{
-  kpis(cd,[['Per tanggal',pp.as_of],['Gross',pct(pp.gross)],['Return 30 hari',pct(pp.ret_30d)],['Sejak lock',pct(pp.ret_since_lock)]]);
-  paperTable(cd,pp);el('p',pp.note,'note',cd)}
+ /* 2. strategi */
+ s=section('strategi',null,'Semua strategiku, sederhananya','Urutan: trend, stat arb, faktor, carry, lalu gabungan. Klik "Rincian" untuk bukti lengkapnya.');
+ var grid=rv(el('div',null,'scards',s));
+ items.forEach(function(it,i){
+  var m=META[it.id]||{ill:'trend'};
+  var c=el('div',null,'scard'+(m.sub?' sub':''),grid);c.style.setProperty('--i',i);
+  illus(m.ill,c);
+  var tp=el('div',null,'tp',c);el('span',it.id,'id',tp);el('span',it.name,'nm',tp);badge(btKind(it.bt_status),tp,BTL[it.bt_status]||it.bt_status);
+  el('p',m.how,'how',c);
+  var line=el('p',null,'res',c);
+  if(it.bt&&it.bt.sharpe!==undefined){line.textContent='Sharpe '+f1(it.bt.sharpe)+' sesudah biaya'+(it.alpha&&it.alpha.alpha_t!==null?' · alpha t '+f1(it.alpha.alpha_t,1):'')+'. '+stageNext(it)}
+  else line.textContent=stageNext(it);
+  var a=el('a','Rincian →',null,c);a.href='#bukti';a.addEventListener('click',function(){setTab(it.id)})});
+ el('div','Belum bisa diuji (butuh data order book dan proses yang jalan terus)','grp',s);
+ var g2=rv(el('div',null,'scards',s));
+ NOTYET.forEach(function(x,i){var c=el('div',null,'scard',g2);c.style.setProperty('--i',i);illus(x[3],c);var tp=el('div',null,'tp',c);el('span',x[0],'nm',tp);badge('belum',tp,'Belum');el('p',x[1],'how',c);el('p',x[2],'res',c)});
 
- /* F1 */
- s=section('f1','F1','Faktor lintas koin','Apakah koin dengan momentum atau funding tertentu cenderung mengungguli koin lain minggu berikutnya? IC mendekati 0 berarti tidak ada hubungan.');
+ /* 3. bukti */
+ s=section('bukti',null,'Bukti per strategi','Pilih strategi. Semua angka di bawah memakai riwayat sebelum tanggal kunci, kecuali bagian uji maju.');
  cd=card(s);
- if(!fa||fa.status!=='ok')el('p','Tidak ada: '+((fa&&fa.status)||'-'),'note',cd);else{
-  table(cd,[{h:'Faktor',l:1,r:function(r,td){el('span',r.factor,'chip',td)}},{h:'n',n:1,r:function(r,td){td.textContent=r.n}},
-   {h:'IC',n:1,r:function(r,td){td.textContent=f(r.ic,3);td.className='n '+sgn(r.ic)}},{h:'t',n:1,r:function(r,td){td.textContent=f(r.t)}},
-   {h:'p',n:1,r:function(r,td){td.textContent=f(r.p,3)}},{h:'IC maju',n:1,r:function(r,td){td.textContent=f(r.ic_fwd,3)}},
-   {h:'Lolos koreksi',r:function(r,td){badge(r.bh_pass?'lulus':'gagal',td)}}],fa.ic);
-  el('h3','Spread tercile atas–bawah',null,cd);
-  table(cd,[{h:'Faktor',l:1,r:function(r,td){el('span',r.factor,'chip',td)}},{h:'Skema',l:1,r:function(r,td){td.textContent=r.scheme}},{h:'n',n:1,r:function(r,td){td.textContent=r.n}},
-   {h:'Sharpe',n:1,r:function(r,td){td.textContent=f(r.sharpe);td.className='n '+sgn(r.sharpe)}},{h:'Sharpe maju',n:1,r:function(r,td){td.textContent=f(r.sharpe_fwd)}},
-   {h:'Beta BTC',n:1,r:function(r,td){td.textContent=f(r.beta_btc,3)}}],fa.spreads);
-  el('p',fa.note,'note',cd)}
+ var tabs=el('div',null,'tabs',cd);tabs.setAttribute('role','tablist');
+ var tbs={},pns={};
+ items.forEach(function(it){var b=el('button',TABN[it.id]||it.id,null,tabs);b.type='button';b.title=it.name;b.setAttribute('role','tab');b.addEventListener('click',function(){setTab(it.id)});tbs[it.id]=b;pns[it.id]=el('div',null,'panel',cd);pns[it.id].hidden=true});
+ function setTab(k){Object.keys(tbs).forEach(function(x){tbs[x].setAttribute('aria-selected',x===k?'true':'false');pns[x].hidden=x!==k})}
+ main.forEach(function(it){detail(pns[it.id],it,d,v)});
+ setTab(main.length?main[0].id:'');
 
- /* B1 */
- s=section('b1','B1','Funding Hyperliquid dan pembanding Lighter','Funding dalam % per tahun (positif = long membayar). Selisih antar-venue hanya berguna kalau bertahan cukup lama untuk menutup biaya buka-tutup.');
+ /* 4. portofolio */
+ s=section('portofolio','Σ','Portofolio gabungan','Beberapa edge kecil yang tidak searah bisa saling menutup. Bobot dihitung dari volatilitas masa lalu saja (tanpa mengintip).');
  cd=card(s);
- if(!fu||fu.status!=='ok')el('p','Tidak ada: '+((fu&&fu.status)||'-'),'note',cd);else{
-  kpis(cd,[['Median half-life HL',f(fu.median_half_life,1)+' hari'],['Koin dengan data Lighter',fu.lighter_coins]]);
-  function stat(r){var y=r.lighter;if(!y)return ['netral','–'];var s0=y.status||'';
-   if(s0==='lulus')return ['lulus','Lulus'];if(s0.indexOf('terlalu pendek')>=0)return ['gagal','Terlalu pendek'];
-   if(s0.indexOf('half-life cukup')===0)return ['menunggu','Hari kurang'];return ['netral','Data kurang']}
-  function fc(td,v){td.textContent=f(v,1);td.className='n '+sgn(v)}
-  table(cd,[{h:'Koin',l:1,r:function(r,td){el('span',r.coin,'chip',td)}},{h:'7 hari',n:1,r:function(r,td){fc(td,r.cur7)}},{h:'30 hari',n:1,r:function(r,td){fc(td,r.avg30)}},
-   {h:'Half-life HL (hr)',n:1,r:function(r,td){td.textContent=f(r.half_life,1)}},
-   {h:'Lighter: hari >8%',n:1,r:function(r,td){td.textContent=(r.lighter&&r.lighter.days_gt8!==undefined)?r.lighter.days_gt8:'–'}},
-   {h:'Lighter: half-life',n:1,r:function(r,td){td.textContent=f(r.lighter&&r.lighter.half_life,1)}},
-   {h:'Perlu',n:1,r:function(r,td){td.textContent=f(r.lighter&&r.lighter.required,1)}},
-   {h:'Status',r:function(r,td){var k=stat(r);badge(k[0],td,k[1])}}],fu.rows,{maxh:1});
-  el('h3','Half-life minimum agar selisih menutup biaya',null,cd);
-  table(cd,[{h:'Selisih (%/thn)',l:1,r:function(r,td){td.textContent=r.spread}},{h:'Half-life maks (hari)',n:1,r:function(r,td){td.textContent=f(r.half_life,1)}}],fu.breakeven||[]);
-  el('p',fu.note,'note',cd)}
+ var P=byId.PORT;
+ if(!P)el('p','Belum cukup strategi dengan data untuk digabung.','note',cd);else{
+  detailBody(cd,P,d,v);
+  if(P.corr){el('h3','Korelasi antar strategi (harian)',null,cd);
+   var w=el('div',null,'tw',cd),t=el('table',null,'heat',w),h=el('tr',null,null,el('thead',null,null,t));el('th','',null,h);P.corr.cols.forEach(function(c){el('th',c,null,h)});
+   var tb=el('tbody',null,null,t);P.corr.rows.forEach(function(r,i){var x=el('tr',null,null,tb);var th=el('td',P.corr.cols[i],'l',x);th.style.fontWeight='600';r.forEach(function(val){var td=el('td',val===null?'–':f(val,2),'n',x);if(val!==null&&val!==1)td.style.background='color-mix(in srgb, '+(val>0?'var(--acc)':'var(--short)')+' '+Math.round(Math.min(1,Math.abs(val))*55)+'%, transparent)'})});
+   el('p','Korelasi rendah = diversifikasi nyata. Korelasi tinggi = strategi sebenarnya sama.','note',cd)}}
 
- /* T2 */
- s=section('t2','T2','Trend lambat · TradFi (trade.xyz)','Uji yang sama pada saham, FX, komoditas, dan indeks di dex trade.xyz. Terpisah dari crypto, biaya lebih tinggi, riwayat masih pendek.');
- cd=card(s);
- if(!tf||tf.status!=='ok')el('p','Belum ada hasil: '+((tf&&tf.status)||'-')+((tf&&tf.detail)?' — '+tf.detail:''),'note',cd);else{
-  kpis(cd,[['Aset',tf.universe.length],['Data',tf.coverage.start+' → '+tf.coverage.end,true],['Biaya / sisi',f(tf.costs.fee_bps,1)+' + '+f(tf.costs.slip_bps,1)+' bps'],['Pembanding',tf.bench||'–']]);
-  var dd=el('details',null,null,cd);el('summary','Daftar '+tf.universe.length+' aset',null,dd);var ch=el('div',null,'chips',dd);tf.universe.forEach(function(u){el('span',u,'chip',ch)});
-  if(!tf.trend||tf.trend.status!=='ok')el('p','Trend: '+((tf.trend&&tf.trend.status)||'-')+((tf.trend&&tf.trend.detail)?' — '+tf.trend.detail:''),'note',cd);
-  else{el('h3','Hasil trend',null,cd);trendBlock(cd,tf.trend,tf.bench||'Pembanding')}
-  var tp=tf.paper;
-  if(tp&&tp.status==='ok'){el('h3','Sinyal paper TradFi',null,cd);kpis(cd,[['Per tanggal',tp.as_of],['Gross',pct(tp.gross)]]);paperTable(cd,tp,12);
-   el('p','Kuotasi FX: JPY = USD/JPY (long berarti long USD, short yen), EUR = EUR/USD, GBP = GBP/USD.','note',cd)}
-  el('p',tf.note,'note',cd)}
- s=section('h','H','Papan hipotesis','Ide tambahan yang sebelumnya dibuang, dicoba lagi tanpa biaya. Dikunci otomatis di hari pertama, dinilai hanya dari data setelah itu, dan ambang lulus naik mengikuti jumlah ide yang dicoba.');
- cd=card(s);
- if(!hy||hy.status!=='ok')el('p','Belum ada hasil: '+((hy&&hy.status)||'-')+((hy&&hy.detail)?' — '+hy.detail:''),'note',cd);else{
-  kpis(cd,[['Jumlah percobaan (K)',hy.k_total],['Pengali ambang (z)',f(hy.z,2)],['Minimal uji maju',hy.min_days+' hari']]);
-  table(cd,[{h:'Hipotesis',l:1,r:function(r,td){el('span',r.id,'chip',td);td.appendChild(document.createTextNode(' '+r.name))}},
-   {h:'Dikunci',n:1,r:function(r,td){td.textContent=r.locked}},
-   {h:'Hari maju',n:1,r:function(r,td){td.textContent=r.n_fwd===undefined?'–':r.n_fwd}},
-   {h:'Return maju',n:1,r:function(r,td){td.textContent=pct(r.ret_fwd);td.className='n '+sgn(r.ret_fwd)}},
-   {h:'Sharpe maju',n:1,r:function(r,td){td.textContent=r.sharpe_fwd===null||r.sharpe_fwd===undefined?'–':(f(r.sharpe_fwd,2)+' ± '+f(r.se,1))}},
-   {h:'Butuh ≥',n:1,r:function(r,td){td.textContent=f(r.needed,1)}},
-   {h:'Status',r:function(r,td){badge(r.status,td)}}],hy.items);
-  hy.items.forEach(function(it){
-   var dd=el('details',null,null,cd);el('summary',it.id+' · '+it.name+' — rincian',null,dd);
-   el('p',it.idea,'note',dd);
-   el('p','Cakupan: '+(it.universe||'–')+' · revisi: '+it.revisions,'note',dd);
-   if(it.detail)el('p',it.detail,'note',dd);
-   if(it.pairs&&it.pairs.length){var chs=el('div',null,'chips',dd);it.pairs.forEach(function(p){el('span',p.a+'/'+p.b+' · β '+p.beta+' · korelasi '+p.corr+' · half-life '+p.hl+' hr','chip',chs)})}
-   var pr=[];Object.keys(it.params||{}).forEach(function(k){pr.push(k+'='+it.params[k])});el('p','Parameter terkunci: '+pr.join(', '),'note',dd)});
-  el('p',hy.note,'note',cd)}
+ /* 5. data */
+ s=section('data',null,'Data yang menumpuk','Datanya dikumpulkan tiap hari. Sebagian ide baru berguna setelah data menumpuk beberapa minggu.');
+ cd=card(s);var co=v.collection||{};
+ kpis(cd,[['Bar per jam (median/koin)',String(co.hourly_median_bars||0)],['Koin dengan data per jam',String(co.hourly_coins||0)],['Hari snapshot OI/funding',String(co.ctx_days||0)],['Hari snapshot spot',String(co.spot_days||0)]]);
+ el('p','Candle per jam Hyperliquid hanya 5.000 terakhir (±208 hari), jadi riwayat per jam kita simpan sendiri supaya terus bertambah. Snapshot open interest dan spot belum dipakai strategi mana pun; itu bahan untuk faktor open interest dan basis spot–perp setelah menumpuk.','note',cd);
+ var dd2=el('details',null,null,cd);el('summary','Universe beku ('+(v.universe||[]).length+' koin, dibekukan '+(v.universe_date||'?')+')',null,dd2);var ch=el('div',null,'chips',dd2);(v.universe||[]).forEach(function(u){el('span',u,'chip',ch)});
+ el('p',v.note,'note',cd);
 
+ archive(d);
 }
+
+function detail(pn,it,d,v){
+ var vd=el('div',null,'verdict',pn);el('span',it.name,null,vd);badge(btKind(it.bt_status),vd,BTL[it.bt_status]||it.bt_status);if(it.status)badge(it.status==='menunggu'?'menunggu':it.status,vd,FWL[it.status]||it.status);
+ el('p',it.idea||'','note',pn).style.marginTop='0';
+ if(it.bt_status==='data'){el('div',it.detail||'Data belum cukup.','hint',pn);return}
+ detailBody(pn,it,d,v)}
+
+function detailBody(pn,it,d,v){
+ var bt=it.bt||{},ab=it.alpha||{};
+ kpis(pn,[['Sharpe sesudah biaya',f1(bt.sharpe)],['Selang 90%',(bt.ci_lo!==null&&bt.ci_lo!==undefined)?f1(bt.ci_lo,1)+' … '+f1(bt.ci_hi,1):'–'],
+  ['Sharpe sebelum biaya',f1(it.sharpe_gross)],['Peluang nyata (DSR)',it.bt_dsr===null||it.bt_dsr===undefined?'–':pct(it.bt_dsr,0)],
+  ['Alpha / tahun',pct(ab.alpha_ann)],['Alpha t-stat',f1(ab.alpha_t,1)],['Beta ke BTC',f(ab.beta,2)],
+  ['Return / tahun',pct(bt.ann_ret)],['Vol / tahun',pct(bt.ann_vol)],['Drawdown maks',pct(bt.max_dd)],['Turnover / hari',f(it.turnover_day,2)+'×']]);
+ if((bt.sharpe||0)>4)el('div','Sharpe di atas 4 hampir selalu tanda bug, kebocoran data, atau biaya yang tidak realistis, bukan edge. Jangan dipercaya sebelum diperiksa.','hint',pn);
+ var cav=eqCaveat(it);
+ el('h3','Kondisi pasar',null,pn);
+ var rg=el('div',null,'regs',pn);
+ [['naik','BTC sedang naik (60 hari)'],['turun','BTC sedang turun (60 hari)']].forEach(function(x){var r=(it.regime||{})[x[0]]||{};var b=el('div',null,'reg',rg);el('span',x[1]+' · '+(r.n||0)+' hari',null,b);el('b',(r.ann_ret===null||r.ann_ret===undefined)?'–':pct(r.ann_ret)+' / thn · Sharpe '+f1(r.sharpe,1),null,b);
+  var bar=el('div',null,'rb '+((r.ann_ret||0)>=0?'pos':'neg'),b);var w=Math.min(100,Math.abs(r.ann_ret||0)*200)+'%';if(RM)bar.style.width=w;else onVis(pn.closest?pn:b,function(){bar.style.width=w});if(!RM)setTimeout(function(){bar.style.width=w},50)});
+ if(cav&&cav!=='__ok')el('div',cav,'hint',pn);else if(cav==='__ok')el('div','Untung di kedua kondisi pasar. Ini tanda yang baik, tapi belum bukti.','hint ok',pn);
+ var fw=it.fwd||{},mind=(v&&v.min_days)||90;
+ el('h3','Uji maju',null,pn);
+ var pg=el('div',null,'prog',pn),pi=el('i',null,null,pg);var pw=Math.min(100,((fw.n_fwd||0)/mind)*100)+'%';if(RM)pi.style.width=pw;else setTimeout(function(){pi.style.width=pw},50);
+ var mini=el('div',null,'mini',pn);
+ [['Hari',String(fw.n_fwd||0)+' / '+mind],['Return maju',pct(fw.ret_fwd)],['Sharpe maju',fw.sharpe_fwd===null||fw.sharpe_fwd===undefined?'–':f1(fw.sharpe_fwd,1)+' ± '+f1(fw.se,1)],['Butuh ≥',fw.needed===null||fw.needed===undefined?'–':f1(fw.needed,1)]].forEach(function(x){var s=el('span',x[0]+' ',null,mini);el('b',x[1],null,s)});
+ el('p',it.days_needed?('Bila Sharpe aslinya separuh dari backtest, butuh sekitar '+it.days_needed+' hari uji maju untuk lulus.'):'Dengan Sharpe backtest ini (dipotong separuh), uji maju yang dibutuhkan lebih dari 10 tahun atau Sharpe-nya tidak positif. Artinya edge-nya terlalu kecil untuk bisa dibuktikan.','note',pn);
+ if(it.cost_sens&&it.cost_sens.length){el('h3','Sensitivitas biaya',null,pn);
+  table(pn,[{h:'Biaya per sisi (bps)',l:1,r:function(r,td){td.textContent=String(r.bps)}},{h:'Sharpe',n:1,r:function(r,td){td.textContent=f1(r.sharpe);td.className='n '+sgn(r.sharpe)}}],it.cost_sens);
+  el('p','Biaya 0 menunjukkan edge mentah. Angka biaya rendah (1,5 sampai 3 bps) hanya mungkin dengan order maker, dan itu belum diuji.','note',pn)}
+ if(it.ic){el('h3','Faktor tunggal (IC mingguan)',null,pn);
+  table(pn,[{h:'Faktor',l:1,r:function(r,td){el('span',r.factor,'chip',td)}},{h:'IC',n:1,r:function(r,td){td.textContent=f(r.ic,3);td.className='n '+sgn(r.ic)}},{h:'t',n:1,r:function(r,td){td.textContent=f1(r.t)}},{h:'p',n:1,r:function(r,td){td.textContent=f(r.p,3)}},{h:'Sharpe',n:1,r:function(r,td){td.textContent=f1(r.sharpe)}},{h:'Lolos koreksi',r:function(r,td){badge(r.bh_pass?'lulus':'gagal',td)}}],it.ic)}
+ el('h3','Kurva ekuitas (setelah biaya)',null,pn);equity(el('div',null,null,pn),it.equity,'BTC');
+ if(it.positions&&it.positions.length){el('h3','Posisi / sinyal hari ini',null,pn);
+  table(pn,[{h:'Aset',l:1,r:function(r,td){el('span',r.coin,'chip',td)}},{h:'Sisi',r:function(r,td){if(r.side)badge(r.side==='long'?'long':'short',td,r.side);else td.textContent='–'}},{h:'Bobot',n:1,r:function(r,td){td.textContent=r.weight===null||r.weight===undefined?'–':pct(r.weight,1)}},{h:'Harga',n:1,r:function(r,td){td.textContent=r.price===undefined?'–':r.price}}],it.positions,{maxh:it.positions.length>12});
+  if(it.n_pos!==undefined)el('p','Total posisi terbuka: '+it.n_pos+'. Ini catatan sinyal, bukan order.','note',pn)}
+ if(it.diag)el('p','Rata-rata '+it.diag.avg_pos+' posisi terbuka, '+it.diag.refits+' kali PCA diulang.','note',pn);
+ if(it.caveat)el('div',it.caveat,'hint',pn);
+ var det=el('details',null,null,pn);el('summary','Parameter terkunci (dari literatur, tidak disetel)',null,det);
+ var kv=el('div',null,'kv',det);Object.keys(it.params||{}).forEach(function(k){var val=it.params[k];var dv=el('div',null,null,kv);el('span',k,null,dv);el('b',typeof val==='object'?JSON.stringify(val):String(val),null,dv)});
+ el('p','Dikunci '+it.locked+' · revisi '+it.revisions+' · cakupan: '+(it.universe||'–'),'note',det)}
+
+/* arsip v1 */
+function archive(d){
+ var s=section('arsip',null,'Arsip v1','Hasil mesin lama, dibekukan sebagai catatan. Uji maju v1 tetap berjalan di latar belakang, tapi tidak lagi dipakai untuk keputusan.');
+ var cd=card(s);var dd=el('details',null,null,cd);el('summary','Lihat hasil v1',null,dd);
+ var rows=[];
+ if(d.trend&&d.trend.status==='ok'){var b=d.trend.best||{};rows.push(['T1 Trend crypto (satu pemenang dari 16)',verdictKind(d.trend.verdict),'lookback '+b.lookback+' · Sharpe '+f1(b.sharpe_sel)+' (diseleksi dari 16 konfigurasi)'])}
+ if(d.tradfi&&d.tradfi.trend&&d.tradfi.trend.status==='ok'){var b2=d.tradfi.trend.best||{};rows.push(['T2 Trend TradFi',verdictKind(d.tradfi.trend.verdict),'Sharpe terbaik '+f1(b2.sharpe_sel)])}
+ if(d.factor&&d.factor.status==='ok'){var ok=d.factor.ic.filter(function(r){return r.bh_pass}).length;rows.push(['F1 Faktor (3 faktor)',ok>0?'lulus':'gagal',ok+' dari '+d.factor.ic.length+' lolos koreksi'])}
+ if(d.funding&&d.funding.status==='ok')rows.push(['B1 Selisih funding HL–Lighter','gagal','median half-life '+f1(d.funding.median_half_life,1)+' hari, kurang dari yang dibutuhkan'])
+ if(d.hypotheses&&d.hypotheses.status==='ok')d.hypotheses.items.forEach(function(h){rows.push([h.id+' '+h.name,h.status==='menunggu'?'menunggu':h.status,'uji maju '+(h.n_fwd||0)+' dari '+d.hypotheses.min_days+' hari'])});
+ table(dd,[{h:'Strategi v1',l:1,r:function(r,td){td.textContent=r[0]}},{h:'Status',r:function(r,td){badge(r[1],td)}},{h:'Catatan',l:1,r:function(r,td){td.textContent=r[2];td.style.whiteSpace='normal'}}],rows);
+ el('p','Pelajaran v1: trend satu konfigurasi terlihat bagus karena dipilih dari 16 kandidat; pairs sederhana dan funding antar-bursa tidak bertahan setelah biaya; hasil short yang bagus muncul karena pasar sedang turun.','note',dd)}
 
 fetch('data.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){el('div','Gagal memuat data.json: '+e.message,'warn',document.getElementById('warn'))});
 })();

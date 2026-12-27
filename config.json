@@ -1,122 +1,178 @@
 {
- "coins": [
-  "BTC",
-  "ETH",
-  "SOL",
-  "BNB",
-  "XRP",
-  "DOGE",
-  "AVAX",
-  "LINK",
-  "ADA",
-  "SUI",
-  "ARB",
-  "OP",
-  "APT",
-  "NEAR",
-  "LTC",
-  "BCH",
-  "DOT",
-  "ATOM",
-  "INJ",
-  "TIA"
- ],
- "fee_taker_bps": 4.5,
- "slippage_bps": 3.0,
- "lock_date": null,
- "extra_trials": 0,
- "min_history_days": 365,
- "funding_backfill_days": 1500,
- "lighter_days": 365,
- "lighter_symbol_map": {},
- "trend_grid": {
-  "lookbacks": [
-   20,
-   40,
-   80,
-   120
+  "coins": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB",
+    "XRP",
+    "DOGE",
+    "AVAX",
+    "LINK",
+    "ADA",
+    "SUI",
+    "ARB",
+    "OP",
+    "APT",
+    "NEAR",
+    "LTC",
+    "BCH",
+    "DOT",
+    "ATOM",
+    "INJ",
+    "TIA"
   ],
-  "vols": [
-   0.1,
-   0.2
-  ],
-  "modes": [
-   "long_only",
-   "long_short"
-  ]
- },
- "paper": {
-  "lookback": 80,
-  "target_vol": 0.1,
-  "long_only": false
- },
- "factor_dir": {
-  "mom20": 1,
-  "mom60": 1,
-  "funding30": -1
- },
- "tradfi": {
-  "enabled": true,
-  "dex": "xyz",
-  "min_history_days": 180,
-  "fee_taker_bps": 9.0,
-  "slippage_bps": 4.0,
-  "bench": "xyz_XYZ100",
-  "exclude": [],
+  "fee_taker_bps": 4.5,
+  "slippage_bps": 3.0,
+  "lock_date": "2026-12-27",
+  "extra_trials": 0,
+  "min_history_days": 365,
+  "funding_backfill_days": 1500,
+  "lighter_days": 365,
+  "lighter_symbol_map": {},
   "trend_grid": {
-   "lookbacks": [
-    20,
-    40,
-    80
-   ],
-   "vols": [
-    0.1,
-    0.2
-   ],
-   "modes": [
-    "long_only",
-    "long_short"
-   ]
+    "lookbacks": [
+      20,
+      40,
+      80,
+      120
+    ],
+    "vols": [
+      0.1,
+      0.2
+    ],
+    "modes": [
+      "long_only",
+      "long_short"
+    ]
   },
   "paper": {
-   "lookback": 40,
-   "target_vol": 0.1,
-   "long_only": false
-  }
- },
- "hypotheses": {
-  "enabled": true,
-  "min_days_gate": 90,
-  "pairs_tradfi": {
-   "enabled": true,
-   "n_pairs": 8,
-   "form_days": 180,
-   "z_win": 60,
-   "z_in": 2.0,
-   "z_out": 0.5,
-   "z_stop": 4.0,
-   "hl_min": 2,
-   "hl_max": 30,
-   "cost_bps": 13.0
+    "lookback": 40,
+    "target_vol": 0.1,
+    "long_only": true
   },
-  "pairs_crypto": {
-   "enabled": true,
-   "n_pairs": 8,
-   "form_days": 180,
-   "z_win": 60,
-   "z_in": 2.0,
-   "z_out": 0.5,
-   "z_stop": 4.0,
-   "hl_min": 2,
-   "hl_max": 30,
-   "cost_bps": 7.5
+  "factor_dir": {
+    "mom20": 1,
+    "mom60": 1,
+    "funding30": -1
   },
-  "leadlag": {
-   "enabled": true,
-   "leader": "BTC",
-   "z_win": 168,
-   "z_in": 1.5,
-   "cost_bps": 7.5
+  "tradfi": {
+    "enabled": true,
+    "dex": "xyz",
+    "min_history_days": 180,
+    "fee_taker_bps": 9.0,
+    "slippage_bps": 4.0,
+    "bench": "xyz_XYZ100",
+    "exclude": [],
+    "trend_grid": {
+      "lookbacks": [
+        20,
+        40,
+        80
+      ],
+      "vols": [
+        0.1,
+        0.2
+      ],
+      "modes": [
+        "long_only",
+        "long_short"
+      ]
+    },
+    "paper": {
+      "lookback": 40,
+      "target_vol": 0.1,
+      "long_only": false
+    }
+  },
+  "hypotheses": {
+    "enabled": true,
+    "min_days_gate": 90,
+    "pairs_tradfi": {
+      "enabled": true,
+      "n_pairs": 8,
+      "form_days": 180,
+      "z_win": 60,
+      "z_in": 2.0,
+      "z_out": 0.5,
+      "z_stop": 4.0,
+      "hl_min": 2,
+      "hl_max": 30,
+      "cost_bps": 13.0
+    },
+    "pairs_crypto": {
+      "enabled": true,
+      "n_pairs": 8,
+      "form_days": 180,
+      "z_win": 60,
+      "z_in": 2.0,
+      "z_out": 0.5,
+      "z_stop": 4.0,
+      "hl_min": 2,
+      "hl_max": 30,
+      "cost_bps": 7.5
+    },
+    "leadlag": {
+      "enabled": true,
+      "leader": "BTC",
+      "z_win": 168,
+      "z_in": 1.5,
+      "cost_bps": 7.5
+    }
+  },
+  "paper_alt": {
+    "lookback": 40,
+    "target_vol": 0.1,
+    "long_only": false
+  },
+  "v2": {
+    "enabled": true,
+    "n_universe": 60,
+    "min_history_days": 200,
+    "funding_backfill_days": 500,
+    "extra_trials": 3,
+    "min_days_gate": 90,
+    "target_vol": 0.1,
+    "cost_bps_crypto": 7.5,
+    "cost_bps_tradfi": 13.0,
+    "trend": {
+      "lookbacks": [
+        20,
+        40,
+        80,
+        160
+      ],
+      "vol_win": 30,
+      "port_vol_win": 60,
+      "max_gross": 2.0
+    },
+    "statarb": {
+      "k": 3,
+      "s_bo": 1.25,
+      "s_so": 1.25,
+      "s_bc": 0.75,
+      "s_sc": 0.5,
+      "hourly": {
+        "win": 720,
+        "refit": 24
+      },
+      "daily": {
+        "win": 60,
+        "refit": 5
+      }
+    },
+    "factor": {
+      "rebalance_days": 7,
+      "mom_days": 60,
+      "rev_days": 5,
+      "vol_days": 30,
+      "carry_days": 30
+    },
+    "carry": {
+      "top_k": 5,
+      "lookback": 7,
+      "min_apr": 0.1,
+      "universe_top": 20,
+      "cost_bps": 17.5
+    }
   }
- }
 }
