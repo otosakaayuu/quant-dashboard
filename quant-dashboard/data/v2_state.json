@@ -69,7 +69,7 @@
   ]
  },
  "v2:T_LS": {
-  "hash": "3725230353",
+  "hash": "914b91163f",
   "locked": "2026-12-28",
   "history": [
    {
@@ -79,12 +79,16 @@
    {
     "hash": "3725230353",
     "locked": "2026-12-28"
+   },
+   {
+    "hash": "914b91163f",
+    "locked": "2026-12-28"
    }
   ],
   "pairs": null
  },
  "v2:T_LO": {
-  "hash": "3fc8c79b83",
+  "hash": "a69a5be4ce",
   "locked": "2026-12-28",
   "history": [
    {
@@ -94,12 +98,16 @@
    {
     "hash": "3fc8c79b83",
     "locked": "2026-12-28"
+   },
+   {
+    "hash": "a69a5be4ce",
+    "locked": "2026-12-28"
    }
   ],
   "pairs": null
  },
  "v2:SA_H": {
-  "hash": "e2174e02f9",
+  "hash": "f3fad7ccad",
   "locked": "2026-12-28",
   "history": [
    {
@@ -109,12 +117,16 @@
    {
     "hash": "e2174e02f9",
     "locked": "2026-12-28"
+   },
+   {
+    "hash": "f3fad7ccad",
+    "locked": "2026-12-28"
    }
   ],
   "pairs": null
  },
  "v2:SA_D": {
-  "hash": "a58467f62c",
+  "hash": "432352e007",
   "locked": "2026-12-28",
   "history": [
    {
@@ -123,6 +135,10 @@
    },
    {
     "hash": "a58467f62c",
+    "locked": "2026-12-28"
+   },
+   {
+    "hash": "432352e007",
     "locked": "2026-12-28"
    }
   ],
@@ -140,7 +156,7 @@
   "pairs": null
  },
  "v2:F_COMP": {
-  "hash": "507449f4e0",
+  "hash": "8783dd7cb1",
   "locked": "2026-12-28",
   "history": [
    {
@@ -149,6 +165,10 @@
    },
    {
     "hash": "507449f4e0",
+    "locked": "2026-12-28"
+   },
+   {
+    "hash": "8783dd7cb1",
     "locked": "2026-12-28"
    }
   ],
@@ -172,6 +192,17 @@
    {
     "hash": "16e3fb1012",
     "locked": "2026-12-27"
+   }
+  ],
+  "pairs": null
+ },
+ "v2:T_SC": {
+  "hash": "bc72f75b19",
+  "locked": "2026-12-28",
+  "history": [
+   {
+    "hash": "bc72f75b19",
+    "locked": "2026-12-28"
    }
   ],
   "pairs": null
