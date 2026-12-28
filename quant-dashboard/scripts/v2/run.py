@@ -133,17 +133,22 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
     levels = [0.0, 1.5, 3.0, cost_c]
     min_days = v.get("min_days_gate", 90)
     items, rets = [], {}
-    K = 8 + int(v.get("extra_trials", 0))
+    K = 8 + int(v.get("extra_trials", 0))  # 8 item bawaan; T_SC masuk lewat extra_trials
     z = core.z_for_k(K)
     kw = dict(state=state, today=today, K=K, z=z, min_days=min_days, btc_close=btc, levels=levels)
 
     # --- trend ---
     tp = v["trend"]
-    for iid, nm, lo in (("T_LS", "Trend ansambel (long-short)", False), ("T_LO", "Trend ansambel (long-only)", True)):
-        res = trend.run(close, fund, tp, target, cost_c, lo)
+    variants = (
+        ("T_LO", "Trend ansambel (long-only)", True, "Sama, tapi hanya boleh beli: saat pasar turun posisinya kas."),
+        ("T_LS", "Trend ansambel (long-short)", False, "Beli yang naik, jual yang turun; semua lookback dirata-ratakan."),
+        ("T_SC", "Trend short bersyarat", "short_cond", "Jual koin hanya bila lookback 20/40/80/160 hari semuanya negatif dan BTC di bawah rata-rata 200 hari; selain itu kas. Aturan ditetapkan di muka, tanpa tuning."),
+    )
+    for iid, nm, lo, how in variants:
+        res = trend.run(close, fund, tp, target, cost_c, lo, btc=btc)
         pos, npos = trend.positions(res["W"], close)
-        it, rd = _item(iid, nm, "trend", "Rata-rata sinyal naik/turun dari lookback 20/40/80/160 hari, tanpa memilih satu pemenang; bobot 1/volatilitas; target volatilitas 10%.",
-                       {**tp, "target": target, "long_only": lo}, f"{close.shape[1]} koin harian", res, False, extra={"positions": pos, "n_pos": npos}, **kw)
+        prm = {**tp, "target": target, "long_only": lo} if iid != "T_SC" else {**tp, "target": target, "rule": "short_cond", "sc_ma": 200}
+        it, rd = _item(iid, nm, "trend", how, prm, f"{close.shape[1]} koin harian", res, False, extra={"positions": pos, "n_pos": npos}, **kw)
         items.append(it)
         rets[iid] = rd
 

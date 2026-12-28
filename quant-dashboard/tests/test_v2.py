@@ -131,6 +131,41 @@ class FactorCarryTests(unittest.TestCase):
         self.assertGreater(res["net"].iloc[-1], 0)
 
 
+    def test_lowvol_portfolio_earns_when_planted(self):
+        import numpy as np, pandas as pd
+        from v2 import factors, core
+        rng = np.random.default_rng(3)
+        T, n = 1500, 40
+        idx = pd.date_range("2020-01-01", periods=T)
+        vol = rng.uniform(0.01, 0.06, n)
+        mu = 0.0015 * (0.06 - vol) / 0.05
+        r = rng.normal(0, 1, (T, n)) * vol + mu
+        cols = [f"Q{i}" for i in range(n)]
+        close = pd.DataFrame(100 * np.cumprod(1 + r, 0), index=idx, columns=cols)
+        fund = pd.DataFrame(rng.normal(0.0001, 0.0001, (T, n)), index=idx, columns=cols)
+        p = {"rebalance_days": 7, "mom_days": 60, "rev_days": 5, "vol_days": 30, "carry_days": 30}
+        out, ics = factors.run(close, fund, p, 0.10, 0.0)
+        self.assertGreater(ics["lowvol"]["t"], 2.5)
+        self.assertGreater(core.sharpe(out["lowvol"]["net"]), 0.5)
+
+
+    def test_short_conditional_only_short_and_no_lookahead(self):
+        import numpy as np, pandas as pd
+        from v2 import trend
+        tp = {"lookbacks": [20, 40, 80, 160], "vol_win": 30, "port_vol_win": 60, "max_gross": 2.0}
+        rng = np.random.default_rng(1)
+        T, n = 700, 15
+        idx = pd.date_range("2021-01-01", periods=T)
+        m = np.r_[rng.normal(0.002, 0.02, 400), rng.normal(-0.003, 0.03, 300)]
+        close = pd.DataFrame(100 * np.cumprod(1 + m[:, None] + rng.normal(0, 0.03, (T, n)), 0), index=idx)
+        btc = close.mean(axis=1)
+        fund = pd.DataFrame(0.0, index=idx, columns=close.columns)
+        a = trend.run(close, fund, tp, 0.10, 7.5, "short_cond", btc=btc)
+        b = trend.run(close.iloc[:500], fund.iloc[:500], tp, 0.10, 7.5, "short_cond", btc=btc.iloc[:500])
+        self.assertLessEqual(float(a["W"].max().max()), 1e-12)
+        self.assertLess(float((a["W"].iloc[:500] - b["W"]).abs().max().max()), 1e-9)
+
+
 class EndToEnd(unittest.TestCase):
     def test_run_full_with_synthetic(self):
         import demo_v2
@@ -148,7 +183,7 @@ class EndToEnd(unittest.TestCase):
             out = vr.run(cfg, dd, None, "2026-12-01")
             self.assertEqual(out["status"], "ok")
             ids = {i["id"] for i in out["items"]}
-            for need in ("T_LS", "T_LO", "SA_H", "SA_D", "F_COMP", "C_FUND", "PORT"):
+            for need in ("T_LS", "T_LO", "T_SC", "SA_H", "SA_D", "F_COMP", "C_FUND", "PORT"):
                 self.assertIn(need, ids)
             out2 = vr.run(cfg, dd, None, "2026-12-15")
             self.assertEqual(out2["lock"], "2026-12-01")           # universe dan kunci stabil

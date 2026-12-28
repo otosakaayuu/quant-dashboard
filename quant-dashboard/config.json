@@ -129,7 +129,7 @@
     "n_universe": 60,
     "min_history_days": 200,
     "funding_backfill_days": 500,
-    "extra_trials": 3,
+    "extra_trials": 4,
     "min_days_gate": 90,
     "target_vol": 0.1,
     "cost_bps_crypto": 7.5,

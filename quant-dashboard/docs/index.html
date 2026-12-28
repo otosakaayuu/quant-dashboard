@@ -404,12 +404,13 @@ function paperTable(parent,p,limit){
 /* ---- v2 ---- */
 ILL.portfolio=[['rect',{x:10,y:26,width:12,height:16,rx:2,class:'i-fa i-bar'}],['rect',{x:28,y:18,width:12,height:24,rx:2,class:'i-fb i-bar',style:'animation-delay:.3s'}],['rect',{x:46,y:22,width:12,height:20,rx:2,class:'i-fg i-bar',style:'animation-delay:.6s'}],['path',{d:'M6 14 C26 10 46 8 90 4',pathLength:1,class:'i-ln i-dr'}]];
 function btKind(s){return s==='lolos'?'lulus':(s==='gagal'?'gagal':(s==='samar'?'menunggu':'belum'))}
-var TABN={T_LS:'Trend L/S',T_LO:'Trend long-only',SA_H:'Stat arb jam',SA_D:'Stat arb hari',SA_TF:'Stat arb TradFi',F_COMP:'Multi-faktor',C_FUND:'Carry',PORT:'Gabungan'};
+var TABN={T_LO:'Trend long-only',T_LS:'Trend L/S',T_SC:'Trend short',SA_H:'Stat arb jam',SA_D:'Stat arb hari',SA_TF:'Stat arb TradFi',F_COMP:'Multi-faktor',C_FUND:'Carry',PORT:'Gabungan'};
 var BTL={lolos:'Backtest lolos',samar:'Backtest samar',gagal:'Backtest gagal',data:'Data belum cukup'};
 var FWL={menunggu:'Uji maju: menunggu',lulus:'Uji maju: lulus',gagal:'Uji maju: gagal'};
 var META={
  T_LS:{ill:'trend',how:'Beli yang sedang naik dan jual yang sedang turun. Semua jangka waktu (20 sampai 160 hari) dirata-ratakan, tidak ada satu pemenang yang dipilih.'},
  T_LO:{ill:'trend',sub:true,how:'Sama, tapi hanya boleh beli. Saat pasar turun posisinya kosong (cash).'},
+ T_SC:{ill:'trend',sub:true,how:'Hanya jual, dan hanya bila semua jangka waktu turun dan BTC di bawah rata-rata 200 hari. Selain itu kas.'},
  SA_H:{ill:'pairs',how:'Buang efek pasar dari tiap koin (PCA). Sisa geraknya cenderung kembali ke normal, jadi dipasang taruhan balik. Dihitung tiap jam.'},
  SA_D:{ill:'pairs',sub:true,how:'Mesin yang sama pada candle harian, seperti di paper aslinya.'},
  SA_TF:{ill:'pairs',sub:true,how:'Mesin yang sama pada saham, indeks, FX, dan komoditas di trade.xyz.'},
