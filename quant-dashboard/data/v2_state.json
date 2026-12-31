@@ -69,8 +69,8 @@
   ]
  },
  "v2:T_LS": {
-  "hash": "9dcc0d768c",
-  "locked": "2026-12-30",
+  "hash": "368d64d2f5",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "03e798673d",
@@ -91,13 +91,17 @@
    {
     "hash": "9dcc0d768c",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "368d64d2f5",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
  },
  "v2:T_LO": {
-  "hash": "90e48aa370",
-  "locked": "2026-12-30",
+  "hash": "ea3d4961cd",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "7a13173875",
@@ -118,13 +122,17 @@
    {
     "hash": "90e48aa370",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "ea3d4961cd",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
  },
  "v2:SA_H": {
-  "hash": "5a48c03b1a",
-  "locked": "2026-12-30",
+  "hash": "b0914256dd",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "143a241145",
@@ -145,13 +153,17 @@
    {
     "hash": "5a48c03b1a",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "b0914256dd",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
  },
  "v2:SA_D": {
-  "hash": "ed0f8417d9",
-  "locked": "2026-12-30",
+  "hash": "c786a475d8",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "f3fc2dd1de",
@@ -172,6 +184,10 @@
    {
     "hash": "ed0f8417d9",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "c786a475d8",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
@@ -188,8 +204,8 @@
   "pairs": null
  },
  "v2:F_COMP": {
-  "hash": "33092249f0",
-  "locked": "2026-12-30",
+  "hash": "5ab5341452",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "29681d1341",
@@ -210,6 +226,10 @@
    {
     "hash": "33092249f0",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "5ab5341452",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
@@ -237,8 +257,8 @@
   "pairs": null
  },
  "v2:T_SC": {
-  "hash": "e80bc6b26d",
-  "locked": "2026-12-30",
+  "hash": "c6b74a8de0",
+  "locked": "2026-12-31",
   "history": [
    {
     "hash": "bc72f75b19",
@@ -251,6 +271,10 @@
    {
     "hash": "e80bc6b26d",
     "locked": "2026-12-30"
+   },
+   {
+    "hash": "c6b74a8de0",
+    "locked": "2026-12-31"
    }
   ],
   "pairs": null
