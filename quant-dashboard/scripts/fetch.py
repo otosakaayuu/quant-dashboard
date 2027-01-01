@@ -266,7 +266,11 @@ def main():
         try:
             cands = fetch_universe_ctx(v2["n_universe"] + 20, v2["n_universe"] + 20)
             meta["v2_candidates"] = len(cands)
-            for coin in cands:
+            try:  # koin universe beku tetap diambil walau turun dari daftar kandidat volume
+                frozen = json.loads((DATA_DIR / "v2_state.json").read_text(encoding="utf-8")).get("_universe", {}).get("coins", [])
+            except Exception:  # noqa: BLE001
+                frozen = []
+            for coin in list(dict.fromkeys(list(cands) + list(frozen))):
                 try:
                     if coin not in meta["hl_ok"]:
                         fetch_candles(coin)

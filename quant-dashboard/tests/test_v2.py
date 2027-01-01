@@ -191,5 +191,47 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(it["locked"], "2026-12-01")
 
 
+    def test_lock_stable_when_coin_drops_from_candidates_and_rebases_old_reset(self):
+        import json, os, shutil, tempfile
+        from pathlib import Path
+        from v2 import run
+        cfg = json.load(open(Path(__file__).resolve().parent.parent / "config.json"))
+        demo = Path("/tmp/demo2/data")
+        if not demo.exists():
+            self.skipTest("data demo tidak ada")
+        d = Path(tempfile.mkdtemp())
+        shutil.copytree(demo, d, dirs_exist_ok=True)
+        os.environ["HYP_TODAY"] = "2026-12-27"
+        run.run(cfg, d)
+        st = json.load(open(d / "v2_state.json"))
+        before = {k: (v["hash"], v["locked"]) for k, v in st.items() if k.startswith("v2:")}
+        cand = json.load(open(d / "universe_candidates.json"))
+        victim = [c for c in st["_universe"]["coins"] if c not in cfg["coins"]][0]
+        cand.remove(victim)
+        json.dump(cand, open(d / "universe_candidates.json", "w"))
+        os.environ["HYP_TODAY"] = "2026-12-30"
+        run.run(cfg, d)
+        st = json.load(open(d / "v2_state.json"))
+        for k, v in before.items():
+            self.assertEqual((st[k]["hash"], st[k]["locked"]), v, k)
+        # migrasi: keadaan lama = riwayat 2 entri karena reset palsu
+        for k in list(st):
+            if k.startswith("v2:") and k != "v2:PORT":
+                st[k]["hash"] = "lama"
+                st[k]["history"] = [{"hash": "x", "locked": "2026-12-27"}, {"hash": "lama", "locked": "2026-12-30"}]
+                st[k]["locked"] = "2026-12-30"
+        st.pop("_mig1", None)
+        json.dump(st, open(d / "v2_state.json", "w"))
+        os.environ["HYP_TODAY"] = "2026-12-31"
+        run.run(cfg, d)
+        st = json.load(open(d / "v2_state.json"))
+        self.assertEqual(st["v2:T_LO"]["locked"], "2026-12-27")
+        self.assertEqual(len(st["v2:T_LO"]["history"]), 1)
+        os.environ["HYP_TODAY"] = "2027-01-01"
+        run.run(cfg, d)
+        st = json.load(open(d / "v2_state.json"))
+        self.assertEqual(st["v2:T_LO"]["locked"], "2026-12-27")
+
+
 if __name__ == "__main__":
     unittest.main()

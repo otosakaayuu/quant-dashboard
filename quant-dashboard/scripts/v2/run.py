@@ -64,8 +64,14 @@ def _cost_sens(gross, turn, levels, hourly):
     return out
 
 
-def _item(iid, name, family, idea, params, universe, res, hourly, state, today, K, z, min_days, btc_close, levels, extra=None):
-    e, _ = hypotheses.lock_entry(state, "v2:" + iid, params, universe, today)
+def _item(iid, name, family, idea, params, universe, res, hourly, state, today, K, z, min_days, btc_close, levels, extra=None, ukey="", rebase=False):
+    prev = state.get("v2:" + iid)
+    e, is_new = hypotheses.lock_entry(state, "v2:" + iid, params, ("u:" + ukey) if ukey else universe, today)
+    if is_new and rebase and prev and prev.get("history"):
+        # migrasi satu kali: reset lama terjadi karena kunci universe berupa jumlah koin, bukan karena parameter berubah
+        first = prev["history"][0]["locked"]
+        e["locked"] = first
+        e["history"] = [{"hash": e["hash"], "locked": first, "note": "dipulihkan ke kunci pertama (migrasi kunci universe)"}]
     net = res["net"]
     rd = core.to_daily(net) if hourly else net.copy()
     rd = rd.dropna()
@@ -121,7 +127,8 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
     today = today or os.environ.get("HYP_TODAY") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     state = _load_state(dd)
     cand = D.load_candidates(dd, cfg["coins"])
-    close_all, fund_all, skipped = D.load_daily(list(dict.fromkeys(cand + cfg["coins"])), dd, v["min_history_days"])
+    frozen0 = list((state.get("_universe") or {}).get("coins", []))
+    close_all, fund_all, skipped = D.load_daily(list(dict.fromkeys(cand + cfg["coins"] + frozen0)), dd, v["min_history_days"])
     if close_all.empty:
         return {"status": "data kurang", "detail": "Belum ada candle untuk universe v2."}
     coins, uni = freeze_universe(state, cand, close_all, v["n_universe"], v["min_history_days"], today)
@@ -135,7 +142,11 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
     items, rets = [], {}
     K = 8 + int(v.get("extra_trials", 0))  # 8 item bawaan; T_SC masuk lewat extra_trials
     z = core.z_for_k(K)
-    kw = dict(state=state, today=today, K=K, z=z, min_days=min_days, btc_close=btc, levels=levels)
+    import hashlib
+    ukey = hashlib.sha1(",".join(sorted(uni["coins"])).encode()).hexdigest()[:12]
+    rebase = "_mig1" not in state
+    kw = dict(state=state, today=today, K=K, z=z, min_days=min_days, btc_close=btc, levels=levels, ukey=ukey, rebase=rebase)
+    ffill = float(v.get("funding_fill", 0.0003))
 
     # --- trend ---
     tp = v["trend"]
@@ -145,7 +156,7 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
         ("T_SC", "Trend short bersyarat", "short_cond", "Jual koin hanya bila lookback 20/40/80/160 hari semuanya negatif dan BTC di bawah rata-rata 200 hari; selain itu kas. Aturan ditetapkan di muka, tanpa tuning."),
     )
     for iid, nm, lo, how in variants:
-        res = trend.run(close, fund, tp, target, cost_c, lo, btc=btc)
+        res = trend.run(close, fund, tp, target, cost_c, lo, btc=btc, fund_fill=ffill)
         pos, npos = trend.positions(res["W"], close)
         prm = {**tp, "target": target, "long_only": lo} if iid != "T_SC" else {**tp, "target": target, "rule": "short_cond", "sc_ma": 200}
         it, rd = _item(iid, nm, "trend", how, prm, f"{close.shape[1]} koin harian", res, False, extra={"positions": pos, "n_pos": npos}, **kw)
@@ -180,6 +191,7 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
         res = statarb.run(tc.pct_change(), None, sp, sd["win"], sd["refit"], target, cost_t, 365, 60)
         kw2 = dict(kw)
         kw2["levels"] = [0.0, 3.0, 6.0, cost_t]
+        kw2["ukey"] = "tradfi-xyz"  # komposisi aset bisa berubah; kunci tidak boleh ikut bergeser
         it, rd = _item("SA_TF", "Stat arb TradFi (harian)", "statarb", "Mesin yang sama pada saham, indeks, FX, komoditas di trade.xyz (biaya HIP-3 lebih tinggi).",
                        {**sp, "freq": "1d", "dex": "xyz"}, f"{tc.shape[1]} aset harian", res, False,
                        extra={"positions": statarb.open_positions(res, tc.ffill().iloc[-1]), "diag": res["diag"]}, **kw2)
@@ -242,6 +254,7 @@ def run(cfg, data_dir=None, tradfi_close=None, today=None):
         p = items[-1]
         s_ = p["bt"].get("sharpe", 0) or 0
         p["bt_status"] = "gagal" if s_ < 0.3 else ("lolos" if (s_ >= 0.7 and (d or 0) >= 0.95 and (ab or {}).get("alpha_t", 0) >= 2) else "samar")
+    state.setdefault("_mig1", today)
     _save_state(dd, state)
     return {"status": "ok", "k": K, "z": round(z, 2), "min_days": min_days, "lock": uni["date"], "universe": coins, "universe_date": uni["date"],
             "items": items, "collection": D.collection_status(dd, coins), "skipped": skipped,

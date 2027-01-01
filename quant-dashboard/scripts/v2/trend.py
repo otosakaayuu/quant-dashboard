@@ -32,13 +32,14 @@ def short_cond_weights(close, btc, p):
     return raw.replace([np.inf, -np.inf], np.nan).div(n_act, axis=0).fillna(0.0), ret
 
 
-def run(close, fund, p, target, cost_bps, long_only, btc=None):
+def run(close, fund, p, target, cost_bps, long_only, btc=None, fund_fill=0.0):
     if long_only == "short_cond":
         w0, ret = short_cond_weights(close, btc, p)
     else:
         w0, ret = trend_weights(close, p, long_only)
     W = target_vol_weights(w0, ret, target, p["port_vol_win"], 365, p.get("max_gross", 2.0))
-    net, gross, turn = pnl(W, ret, fund, cost_bps)
+    # funding yang tidak tercatat diisi konstanta konservatif (bukan 0), supaya backtest lama tidak bebas biaya funding
+    net, gross, turn = pnl(W, ret, fund.fillna(fund_fill), cost_bps)
     first = W.abs().sum(axis=1).gt(0).idxmax() if W.abs().sum(axis=1).gt(0).any() else None
     if first is not None:
         net, gross, turn = net[net.index >= first], gross[gross.index >= first], turn[turn.index >= first]
