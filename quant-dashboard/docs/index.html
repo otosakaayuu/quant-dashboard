@@ -458,7 +458,7 @@ function render(d){
  var te=Object.keys(fe.tradfi_errors||{});
  if(te.length)er.push('TradFi: '+te.length+' langkah gagal, contoh: '+te.slice(0,3).map(function(k){return k+' ('+String(fe.tradfi_errors[k]).slice(0,80)+')'}).join('; '));
  if(er.length){var dt=el('details',null,'warn',warn);el('summary','Catatan pengambilan data ('+er.length+')',null,dt);er.slice(0,16).forEach(function(x){el('div',x,null,dt)})}
- [['mulai','Mulai'],['strategi','Strategi'],['bukti','Bukti'],['portofolio','Portofolio'],['data','Data'],['arsip','Arsip v1']].forEach(function(x){var a=el('a',x[1],null,links);a.href='#'+x[0]});
+ [['mulai','Mulai'],['strategi','Strategi'],['bukti','Bukti'],['portofolio','Portofolio'],['data','Data'],['arsip','Mesin v1']].forEach(function(x){var a=el('a',x[1],null,links);a.href='#'+x[0]});
 
  if(v.status!=='ok'){
   var s0=section('mulai',null,'Mulai di sini','Mesin v2 belum menghasilkan angka.');
@@ -584,17 +584,32 @@ function detailBody(pn,it,d,v){
  el('p','Dikunci '+it.locked+' · revisi '+it.revisions+' · cakupan: '+(it.universe||'–'),'note',det)}
 
 /* arsip v1 */
+function v1card(grid,i,ill,id,name,kind,how,res,prog,tone){
+ var c=el('div',null,'scard',grid);c.style.setProperty('--i',i);illus(ill,c);
+ var tp=el('div',null,'tp',c);el('span',id,'id',tp);el('span',name,'nm',tp);badge(kind,tp,tone);
+ el('p',how,'how',c);el('p',res,'res',c);
+ if(prog!==null){var pg=el('div',null,'prog',c),pi=el('i',null,null,pg);var pw=Math.min(100,prog)+'%';if(RM)pi.style.width=pw;else setTimeout(function(){pi.style.width=pw},50)}
+ return c}
 function archive(d){
- var s=section('arsip',null,'Arsip v1','Hasil mesin lama, dibekukan sebagai catatan. Uji maju v1 tetap berjalan di latar belakang, tapi tidak lagi dipakai untuk keputusan.');
- var cd=card(s);var dd=el('details',null,null,cd);el('summary','Lihat hasil v1',null,dd);
- var rows=[];
- if(d.trend&&d.trend.status==='ok'){var b=d.trend.best||{};rows.push(['T1 Trend crypto (satu pemenang dari 16)',verdictKind(d.trend.verdict),'lookback '+b.lookback+' · Sharpe '+f1(b.sharpe_sel)+' (diseleksi dari 16 konfigurasi)'])}
- if(d.tradfi&&d.tradfi.trend&&d.tradfi.trend.status==='ok'){var b2=d.tradfi.trend.best||{};rows.push(['T2 Trend TradFi',verdictKind(d.tradfi.trend.verdict),'Sharpe terbaik '+f1(b2.sharpe_sel)])}
- if(d.factor&&d.factor.status==='ok'){var ok=d.factor.ic.filter(function(r){return r.bh_pass}).length;rows.push(['F1 Faktor (3 faktor)',ok>0?'lulus':'gagal',ok+' dari '+d.factor.ic.length+' lolos koreksi'])}
- if(d.funding&&d.funding.status==='ok')rows.push(['B1 Selisih funding HL–Lighter','gagal','median half-life '+f1(d.funding.median_half_life,1)+' hari, kurang dari yang dibutuhkan'])
- if(d.hypotheses&&d.hypotheses.status==='ok')d.hypotheses.items.forEach(function(h){rows.push([h.id+' '+h.name,h.status==='menunggu'?'menunggu':h.status,'uji maju '+(h.n_fwd||0)+' dari '+d.hypotheses.min_days+' hari'])});
- table(dd,[{h:'Strategi v1',l:1,r:function(r,td){td.textContent=r[0]}},{h:'Status',r:function(r,td){badge(r[1],td)}},{h:'Catatan',l:1,r:function(r,td){td.textContent=r[2];td.style.whiteSpace='normal'}}],rows);
- el('p','Pelajaran v1: trend satu konfigurasi terlihat bagus karena dipilih dari 16 kandidat; pairs sederhana dan funding antar-bursa tidak bertahan setelah biaya; hasil short yang bagus muncul karena pasar sedang turun.','note',dd)}
+ var s=section('arsip',null,'Mesin v1','Empat hipotesis v1 masih menjalani uji maju di latar belakang. Tiga lainnya gagal dan disimpan sebagai arsip.');
+ var hy=(d.hypotheses&&d.hypotheses.status==='ok')?d.hypotheses:null,mind=(hy&&hy.min_days)||90,byH={};
+ if(hy)hy.items.forEach(function(h){byH[h.id]=h});
+ el('div','Masih berjalan','grp',s);
+ var g=rv(el('div',null,'scards',s)),i=0;
+ if(d.trend&&d.trend.status==='ok'){var b=d.trend.best||{},n=d.trend.n_fwd||0;
+  v1card(g,i++,'trend','T1','Trend crypto (satu pemenang dari 16)','menunggu','Beli koin yang sedang naik, kosong saat turun. Dipilih dari 16 kombinasi parameter, jadi angkanya cenderung terlalu bagus.',
+   'Sharpe '+f1(b.sharpe_sel)+' (lookback '+b.lookback+', diseleksi dari 16). Uji maju '+n+' dari '+mind+' hari. Versi v2 (T_LO) menggantikannya tanpa seleksi parameter.',(n/mind)*100,'Menunggu uji maju')}
+ [['P2','pairs'],['P1','pairs'],['L1','leadlag']].forEach(function(x){var h=byH[x[0]];if(!h)return;var n=h.n_fwd||0;
+  v1card(g,i++,x[1],h.id,h.name,h.status==='menunggu'?'menunggu':h.status,h.idea,'Uji maju '+n+' dari '+mind+' hari'+(h.status==='menunggu'?'. Belum ada kesimpulan.':'.'),(n/mind)*100,h.status==='menunggu'?'Menunggu uji maju':(LBL[h.status]||h.status))});
+ el('div','Gagal (arsip)','grp',s);
+ var g2=rv(el('div',null,'scards',s));i=0;
+ if(d.tradfi&&d.tradfi.trend&&d.tradfi.trend.status==='ok'){var b2=d.tradfi.trend.best||{};
+  v1card(g2,i++,'trend','T2','Trend TradFi','gagal','Trend yang sama pada saham, indeks, FX, dan komoditas di trade.xyz.','Sharpe terbaik '+f1(b2.sharpe_sel)+'. Tidak menghasilkan setelah biaya.',null,'Gagal')}
+ if(d.factor&&d.factor.status==='ok'){var ok=d.factor.ic.filter(function(r){return r.bh_pass}).length;
+  v1card(g2,i++,'factor','F1','Faktor (3 faktor)',ok>0?'lulus':'gagal','Urutkan koin dengan beberapa sinyal (momentum, funding). Beli yang terbaik, jual yang terburuk.',ok+' dari '+d.factor.ic.length+' lolos koreksi. Sinyal funding arahnya berlawanan dengan hipotesis dan tidak dibalik, karena itu akan jadi percobaan baru.',null,ok>0?'Lulus':'Gagal')}
+ if(d.funding&&d.funding.status==='ok')
+  v1card(g2,i++,'funding','B1','Selisih funding HL–Lighter','gagal','Funding yang berbeda antar dua bursa diharapkan menyempit, dan selisihnya dipanen.','Median half-life '+f1(d.funding.median_half_life,1)+' hari. Selisihnya hilang lebih cepat dari waktu yang dibutuhkan untuk menutup biaya.',null,'Gagal');
+ el('p','Pelajaran v1: trend satu konfigurasi terlihat bagus karena dipilih dari 16 kandidat; pairs sederhana dan funding antar-bursa tidak bertahan setelah biaya; hasil short yang bagus muncul karena pasar sedang turun.','note',s)}
 
 fetch('data.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){el('div','Gagal memuat data.json: '+e.message,'warn',document.getElementById('warn'))});
 })();
